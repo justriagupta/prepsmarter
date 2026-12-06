@@ -1,0 +1,128 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { and, asc, count, eq, sql } from "drizzle-orm";
+import { ArrowLeft, Trash2 } from "lucide-react";
+import { deleteCourse } from "@/app/actions";
+import { AssignmentForm } from "@/components/assignment-form";
+import { AssignmentList } from "@/components/assignment-list";
+import { DeckCard } from "@/components/deck-card";
+import { DeckForm } from "@/components/deck-form";
+import { courseColor } from "@/components/course-badge";
+import { db } from "@/lib/db";
+import { assignments, cards, courses, decks } from "@/lib/db/schema";
+import { requireUser } from "@/lib/session";
+
+export default async function CoursePage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const user = await requireUser();
+
+  const [course] = await db
+    .select()
+    .from(courses)
+    .where(and(eq(courses.id, id), eq(courses.userId, user.id)))
+    .limit(1);
+
+  if (!course) notFound();
+
+  const [courseAssignments, deckRows, courseRows] = await Promise.all([
+    db
+      .select()
+      .from(assignments)
+      .where(and(eq(assignments.courseId, course.id), eq(assignments.userId, user.id)))
+      .orderBy(sql`${assignments.completedAt} is not null`, asc(assignments.dueAt)),
+    db
+      .select({ deck: decks, cardCount: count(cards.id) })
+      .from(decks)
+      .leftJoin(cards, eq(cards.deckId, decks.id))
+      .where(and(eq(decks.courseId, course.id), eq(decks.userId, user.id)))
+      .groupBy(decks.id)
+      .orderBy(asc(decks.createdAt)),
+    db.select().from(courses).where(eq(courses.userId, user.id)),
+  ]);
+
+  const open = courseAssignments.filter((assignment) => assignment.completedAt === null);
+  const completed = courseAssignments.filter((assignment) => assignment.completedAt !== null);
+  const c = courseColor(course.color);
+
+  return (
+    <div className="flex flex-col gap-6">
+      <div>
+        <Link
+          href="/courses"
+          className="inline-flex items-center gap-1 text-xs font-medium text-stone-500 hover:text-stone-800"
+        >
+          <ArrowLeft className="size-3.5" />
+          All courses
+        </Link>
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <span className={`size-3 rounded-full ${c.dot}`} />
+            <h1 className="text-2xl font-semibold tracking-tight">{course.name}</h1>
+          </div>
+          <form action={deleteCourse}>
+            <input type="hidden" name="id" value={course.id} />
+            <button
+              type="submit"
+              className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-stone-500 transition-colors hover:bg-rose-50 hover:text-rose-700"
+            >
+              <Trash2 className="size-3.5" />
+              Delete course
+            </button>
+          </form>
+        </div>
+        <p className="mt-1 text-sm text-stone-600">
+          {open.length} open · {completed.length} completed · {deckRows.length} deck
+          {deckRows.length === 1 ? "" : "s"}
+        </p>
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        <section className="rounded-2xl border border-stone-200 bg-white p-5">
+          <h2 className="text-sm font-semibold">Assignments</h2>
+          <div className="mt-3">
+            <AssignmentForm courses={courseRows} defaultCourseId={course.id} />
+          </div>
+          <div className="mt-2">
+            <AssignmentList
+              items={open}
+              courses={courseRows}
+              empty="No open assignments for this course."
+            />
+          </div>
+        </section>
+
+        <section className="rounded-2xl border border-stone-200 bg-white p-5">
+          <h2 className="text-sm font-semibold">Decks</h2>
+          <div className="mt-3">
+            <DeckForm courses={courseRows} defaultCourseId={course.id} />
+          </div>
+          {deckRows.length > 0 ? (
+            <div className="mt-3 grid gap-3">
+              {deckRows.map(({ deck, cardCount }) => (
+                <DeckCard
+                  key={deck.id}
+                  deck={deck}
+                  cardCount={Number(cardCount)}
+                  course={course}
+                />
+              ))}
+            </div>
+          ) : (
+            <p className="px-1 py-6 text-sm text-stone-400">
+              No decks yet. Make one for this class.
+            </p>
+          )}
+        </section>
+      </div>
+
+      {completed.length > 0 && (
+        <section className="rounded-2xl border border-stone-200 bg-white p-5">
+          <h2 className="text-sm font-semibold text-stone-500">Completed</h2>
+          <div className="mt-1.5 opacity-80">
+            <AssignmentList items={completed} courses={courseRows} showDelete={false} />
+          </div>
+        </section>
+      )}
+    </div>
+  );
+}

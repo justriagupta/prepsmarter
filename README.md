@@ -1,36 +1,79 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# StudyStreak
 
-## Getting Started
+A small study app for students: track assignments, keep a real study streak, and
+remember old material with flashcards and auto-generated multiple-choice quizzes.
 
-First, run the development server:
+## Stack
+
+- Next.js 16 (App Router, Turbopack) + React 19 + TypeScript
+- Tailwind CSS 4
+- SQLite via Drizzle ORM (single file: `data/study.db`)
+- Better Auth (email + password, cookie sessions)
+
+## Quick start
 
 ```bash
+cp .env.example .env.local
+# generate a real secret and paste it into BETTER_AUTH_SECRET
+openssl rand -hex 32
+
+npm install
+npm run db:push   # create tables
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000, create an account, then add a course and an
+assignment.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Requires Node 20+ (developed on Node 22). `better-sqlite3` is a native module,
+so Next is configured to externalize it.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Features
 
-## Learn More
+- **Courses** with colors, used to group assignments and decks
+- **Assignments** with optional due dates, overdue/today/upcoming grouping, and
+  one-click completion
+- **Streak** derived from `study_days` rows, so it can never drift out of sync.
+  A day counts when you complete an assignment or review/quiz cards — not when
+  you log in.
+- **Flashcards** with decks per course, study mode (Again/Hard/Good/Easy,
+  keyboard shortcuts 1–4, Space to flip), and quiz mode that builds distractors
+  from other cards in the deck.
+- **Quiz attempts** and **card reviews** recorded for future spaced repetition.
 
-To learn more about Next.js, take a look at the following resources:
+## Data model
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+`lib/db/auth-schema.ts` holds the Better Auth tables. `lib/db/schema.ts` adds
+`courses`, `assignments`, `decks`, `cards`, `card_reviews`, `study_days`, and
+`quiz_attempts`. All app tables cascade from `user`, and `courseId` foreign keys
+use `set null` so deleting a course never deletes student work.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Streak days are stored as `YYYY-MM-DD` in the server's local timezone. For a
+multi-timezone deployment, add a timezone column to `user` and compute the day
+key per user.
 
-## Deploy on Vercel
+## Tests
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```bash
+npm run test:quiz   # quiz generator invariants (no server needed)
+npm run test:e2e    # full browser flow: signup → course → assignment → cards → study → quiz
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+`test:e2e` expects `npm run dev` to be running and uses the installed Google
+Chrome (`executablePath` at the top of `scripts/e2e.mjs`).
+
+## Roadmap
+
+- SM-2 style scheduling using `card_reviews` (data already collected)
+- Canvas/LMS import; `courseId` foreign keys are ready for it
+- Reminders for due-today assignments
+- Shared decks between classmates
+- Edit flows (V1 supports create/delete and completing assignments)
+
+## Deploying
+
+Set `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` (your public URL), and
+`DATABASE_URL` in the host's environment. The app needs a Node runtime, not
+static export. SQLite works on a persistent VM or Fly volume; for serverless
+hosts move the Drizzle schema to Turso/libSQL or Postgres and update
+`lib/db/index.ts`.
