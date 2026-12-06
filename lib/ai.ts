@@ -155,6 +155,11 @@ function httpError(status: number): AiError {
   if (status === 429) {
     return new AiError("The AI provider is rate-limiting requests. Wait a moment and try again.");
   }
+  if (status === 402) {
+    return new AiError(
+      "This OpenRouter account has no purchased credits for that model. Set AI_MODEL=openrouter/free (or add credits at openrouter.ai/settings/credits), or use a local model.",
+    );
+  }
   return new AiError(`The AI provider returned an error (HTTP ${status}). Try again.`);
 }
 

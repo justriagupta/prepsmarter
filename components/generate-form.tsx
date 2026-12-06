@@ -116,7 +116,7 @@ export function GenerateForm({
 {`# OpenRouter
 AI_API_KEY=sk-or-v1-...
 AI_BASE_URL=https://openrouter.ai/api/v1
-AI_MODEL=openai/gpt-4.1-mini
+AI_MODEL=openrouter/free
 
 # or OpenAI
 OPENAI_API_KEY=sk-...

@@ -53,7 +53,7 @@ Generation is provider-agnostic and only runs server-side. Add one key to
 # OpenRouter (recommended: one key for many models — see openrouter.ai/models)
 AI_API_KEY=sk-or-v1-...
 AI_BASE_URL=https://openrouter.ai/api/v1
-AI_MODEL=openai/gpt-4.1-mini
+AI_MODEL=openrouter/free        # works without purchased credits
 
 # or OpenAI
 OPENAI_API_KEY=sk-...
@@ -71,6 +71,10 @@ AI_MODEL=llama3.1
 key starts with `sk-or-`, OpenRouter's base URL and model are used by default, so
 `AI_API_KEY` alone is often enough. Override `AI_MODEL` with any model id from
 OpenRouter.
+
+OpenRouter accounts without purchased credits get **HTTP 402** from paid models.
+Use `openrouter/free` (auto-routes to an available free model) or any `:free`
+model id until you add credits at openrouter.ai/settings/credits.
 
 Without a key, `/flashcards/generate` still renders but explains how to connect
 a provider. Notes are sent to that provider at generation time; generated cards
@@ -91,9 +95,10 @@ key per user.
 ## Tests
 
 ```bash
-npm run test:quiz   # quiz generator invariants (no server needed)
-npm run test:e2e    # full browser flow: signup → course → assignment → cards → study → quiz
-npm run test:ai     # AI generation flow against a local mock provider (no API key needed)
+npm run test:quiz      # quiz generator invariants (no server needed)
+npm run test:e2e       # full browser flow: signup → course → assignment → cards → study → quiz
+npm run test:ai        # AI generation flow against a local mock provider (no API key needed)
+npm run test:ai:live   # one real generation against the configured provider (spends a few tokens)
 ```
 
 `test:e2e` expects `npm run dev` to be running and uses the installed Google
