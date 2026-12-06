@@ -50,11 +50,27 @@ Generation is provider-agnostic and only runs server-side. Add one key to
 `.env.local`, then restart the dev server:
 
 ```bash
-OPENAI_API_KEY=sk-...          # or ANTHROPIC_API_KEY=sk-ant-...
-# optional
-AI_MODEL=gpt-4.1-mini
-AI_BASE_URL=http://localhost:11434/v1   # Ollama / LM Studio / any OpenAI-compatible server
+# OpenRouter (recommended: one key for many models — see openrouter.ai/models)
+AI_API_KEY=sk-or-v1-...
+AI_BASE_URL=https://openrouter.ai/api/v1
+AI_MODEL=openai/gpt-4.1-mini
+
+# or OpenAI
+OPENAI_API_KEY=sk-...
+
+# or Anthropic
+ANTHROPIC_API_KEY=sk-ant-...
+
+# or a local OpenAI-compatible server (no key leaves your machine)
+AI_API_KEY=local
+AI_BASE_URL=http://localhost:11434/v1
+AI_MODEL=llama3.1
 ```
+
+`AI_API_KEY` is the generic variable for any OpenAI-compatible endpoint. If the
+key starts with `sk-or-`, OpenRouter's base URL and model are used by default, so
+`AI_API_KEY` alone is often enough. Override `AI_MODEL` with any model id from
+OpenRouter.
 
 Without a key, `/flashcards/generate` still renders but explains how to connect
 a provider. Notes are sent to that provider at generation time; generated cards

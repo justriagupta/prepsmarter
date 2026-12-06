@@ -109,16 +109,20 @@ export function GenerateForm({
           </p>
           <p className="mt-1 text-xs leading-relaxed text-amber-800/80">
             Add one of these to <code className="rounded bg-amber-100 px-1">.env.local</code> and
-            restart the dev server. Works with OpenAI, Anthropic, or any OpenAI-compatible
-            local server such as Ollama or LM Studio.
+            restart the dev server. Works with OpenRouter, OpenAI, Anthropic, or any
+            OpenAI-compatible local server such as Ollama or LM Studio.
           </p>
           <pre className="mt-2 overflow-x-auto rounded-lg bg-amber-950/90 px-3 py-2 text-[11px] leading-relaxed text-amber-50">
-{`OPENAI_API_KEY=sk-...
-# or
-ANTHROPIC_API_KEY=sk-ant-...
-# optional
-AI_MODEL=gpt-4.1-mini
-AI_BASE_URL=http://localhost:11434/v1`}
+{`# OpenRouter
+AI_API_KEY=sk-or-v1-...
+AI_BASE_URL=https://openrouter.ai/api/v1
+AI_MODEL=openai/gpt-4.1-mini
+
+# or OpenAI
+OPENAI_API_KEY=sk-...
+
+# or Anthropic
+ANTHROPIC_API_KEY=sk-ant-...`}
           </pre>
         </div>
       )}

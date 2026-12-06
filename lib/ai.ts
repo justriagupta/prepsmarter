@@ -20,17 +20,28 @@ type AiConfig = {
   label: string;
 };
 
+function providerLabel(baseURL: string, model: string): string {
+  if (baseURL.includes("openrouter.ai")) return `OpenRouter · ${model}`;
+  if (baseURL.includes("api.openai.com")) return `OpenAI · ${model}`;
+  return `Local · ${model}`;
+}
+
 export function aiConfig(): AiConfig | null {
-  if (process.env.OPENAI_API_KEY) {
-    const baseURL = (process.env.AI_BASE_URL || "https://api.openai.com/v1").replace(/\/$/, "");
-    const model = process.env.AI_MODEL || "gpt-4.1-mini";
-    const local = !baseURL.includes("api.openai.com");
+  const apiKey = process.env.AI_API_KEY || process.env.OPENAI_API_KEY;
+  if (apiKey) {
+    // Any OpenAI-compatible endpoint: OpenAI, OpenRouter, Ollama, LM Studio, etc.
+    const openRouter = apiKey.startsWith("sk-or-") || process.env.AI_BASE_URL?.includes("openrouter.ai");
+    const baseURL = (
+      process.env.AI_BASE_URL ||
+      (openRouter ? "https://openrouter.ai/api/v1" : "https://api.openai.com/v1")
+    ).replace(/\/$/, "");
+    const model = process.env.AI_MODEL || (openRouter ? "openai/gpt-4.1-mini" : "gpt-4.1-mini");
     return {
       provider: "openai",
-      apiKey: process.env.OPENAI_API_KEY,
+      apiKey,
       model,
       baseURL,
-      label: local ? `Local · ${model}` : `OpenAI · ${model}`,
+      label: providerLabel(baseURL, model),
     };
   }
 
@@ -138,7 +149,7 @@ function extractJson(raw: string): unknown {
 function httpError(status: number): AiError {
   if (status === 401 || status === 403) {
     return new AiError(
-      "The AI API key was rejected. Check OPENAI_API_KEY / ANTHROPIC_API_KEY in .env.local.",
+      "The AI API key was rejected. Check AI_API_KEY (or OPENAI_API_KEY / ANTHROPIC_API_KEY) in .env.local.",
     );
   }
   if (status === 429) {
@@ -267,7 +278,7 @@ export async function generateFlashcards(input: {
   const config = aiConfig();
   if (!config) {
     throw new AiError(
-      "AI generation isn't configured. Add OPENAI_API_KEY or ANTHROPIC_API_KEY to .env.local.",
+      "AI generation isn't configured. Add AI_API_KEY (and AI_BASE_URL/AI_MODEL for OpenRouter or local models) to .env.local.",
     );
   }
 
