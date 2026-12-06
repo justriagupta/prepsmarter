@@ -96,13 +96,23 @@ export function QuizRunner({
 
   return (
     <div className="mx-auto w-full max-w-xl">
-      <div className="mb-3 flex items-center justify-between text-xs text-stone-500">
-        <Link href={`/flashcards/${deckId}`} className="hover:text-stone-800">
+      <div className="mb-3 flex items-center justify-between gap-3 text-xs text-stone-500">
+        <Link href={`/flashcards/${deckId}`} className="truncate hover:text-stone-800">
           {deckName}
         </Link>
-        <span className="tabular-nums">
-          {index + 1} / {questions.length}
-        </span>
+        <div className="flex items-center gap-2.5">
+          <span className="tabular-nums">
+            {index + 1} / {questions.length}
+          </span>
+          <Link
+            href={`/flashcards/${deckId}`}
+            aria-label="Exit quiz"
+            title="Exit quiz — this attempt won't be recorded"
+            className="grid size-8 place-items-center rounded-full border border-stone-200 bg-white text-stone-400 transition-colors hover:border-stone-300 hover:bg-stone-50 hover:text-stone-700"
+          >
+            <X className="size-4" />
+          </Link>
+        </div>
       </div>
       <div className="h-1.5 overflow-hidden rounded-full bg-stone-200">
         <div

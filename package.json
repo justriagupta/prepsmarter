@@ -12,6 +12,7 @@
     "test:quiz": "node --experimental-strip-types scripts/quiz-check.ts",
     "test:ai": "node scripts/ai-e2e.mjs",
     "test:ai:live": "node scripts/ai-live.mjs",
+    "test:resume": "node scripts/resume-check.mjs",
     "mock:ai": "node scripts/mock-ai-server.mjs"
   },
   "dependencies": {

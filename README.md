@@ -38,7 +38,9 @@ so Next is configured to externalize it.
   you log in.
 - **Flashcards** with decks per course, study mode (Again/Hard/Good/Easy,
   keyboard shortcuts 1–4, Space to flip), and quiz mode that builds distractors
-  from other cards in the deck.
+  from other cards in the deck. A **close (X)** button exits mid-session; study
+  mode remembers your deck, card order, and progress in the browser so you can
+  resume where you left off.
 - **AI generation** — paste a page of notes/vocabulary or describe a topic, get a
   preview of suggested cards, edit or delete any, then save to a new or existing
   deck.
@@ -99,6 +101,7 @@ npm run test:quiz      # quiz generator invariants (no server needed)
 npm run test:e2e       # full browser flow: signup → course → assignment → cards → study → quiz
 npm run test:ai        # AI generation flow against a local mock provider (no API key needed)
 npm run test:ai:live   # one real generation against the configured provider (spends a few tokens)
+npm run test:resume    # exit a study session mid-deck and confirm it resumes
 ```
 
 `test:e2e` expects `npm run dev` to be running and uses the installed Google

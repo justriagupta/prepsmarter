@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState, useTransition } from "react";
-import { Check, RotateCcw, X } from "lucide-react";
+import { Check, Flame, RotateCcw, X } from "lucide-react";
 import { recordReview } from "@/app/actions";
 import type { ReviewRating } from "@/lib/db/schema";
 import type { QuizCard } from "@/lib/quiz";
@@ -24,6 +24,7 @@ export function StudySession({
   deckName: string;
   cards: QuizCard[];
 }) {
+  const [orderedCards, setOrderedCards] = useState(cards);
   const [index, setIndex] = useState(0);
   const [flipped, setFlipped] = useState(false);
   const [counts, setCounts] = useState<Record<ReviewRating, number>>({
@@ -33,9 +34,10 @@ export function StudySession({
     easy: 0,
   });
   const [finished, setFinished] = useState(false);
+  const [hydrated, setHydrated] = useState(false);
   const [pending, startTransition] = useTransition();
 
-  const card = cards[index];
+  const card = orderedCards[index];
   const reviewed = Object.values(counts).reduce((sum, n) => sum + n, 0);
 
   const rate = useCallback(
@@ -44,7 +46,7 @@ export function StudySession({
       startTransition(async () => {
         await recordReview(card.id, rating);
         setCounts((prev) => ({ ...prev, [rating]: prev[rating] + 1 }));
-        if (index === cards.length - 1) {
+        if (index === orderedCards.length - 1) {
           setFinished(true);
         } else {
           setIndex((i) => i + 1);
@@ -52,8 +54,64 @@ export function StudySession({
         }
       });
     },
-    [card, cards.length, flipped, index, pending],
+    [card, orderedCards.length, flipped, index, pending],
   );
+
+  // Restore a paused session for this deck (same browser). This is a one-time
+  // sync with client-only storage, so the setState calls below are intentional.
+  /* eslint-disable react-hooks/set-state-in-effect */
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(`studystreak:study:${deckId}`);
+      if (raw) {
+        const saved = JSON.parse(raw) as { order?: unknown; index?: unknown; counts?: unknown };
+        const order = Array.isArray(saved.order)
+          ? saved.order.filter((id): id is string => typeof id === "string")
+          : [];
+        if (order.length === cards.length) {
+          const byId = new Map(cards.map((item) => [item.id, item]));
+          const restored = order
+            .map((id) => byId.get(id))
+            .filter((item): item is QuizCard => Boolean(item));
+          if (restored.length === cards.length) {
+            const savedIndex = typeof saved.index === "number" ? saved.index : 0;
+            const savedCounts = (saved.counts ?? {}) as Record<string, unknown>;
+            const asCount = (value: unknown) =>
+              typeof value === "number" && value >= 0 ? Math.floor(value) : 0;
+            setOrderedCards(restored);
+            setIndex(Math.min(Math.max(0, Math.floor(savedIndex)), restored.length - 1));
+            setCounts({
+              again: asCount(savedCounts.again),
+              hard: asCount(savedCounts.hard),
+              good: asCount(savedCounts.good),
+              easy: asCount(savedCounts.easy),
+            });
+          }
+        }
+      }
+    } catch {
+      // Ignore unreadable/corrupt progress.
+    }
+    setHydrated(true);
+  }, [deckId, cards]);
+  /* eslint-enable react-hooks/set-state-in-effect */
+
+  // Remember progress so closing and returning resumes at the same card.
+  useEffect(() => {
+    if (!hydrated) return;
+    if (finished) {
+      localStorage.removeItem(`studystreak:study:${deckId}`);
+      return;
+    }
+    try {
+      localStorage.setItem(
+        `studystreak:study:${deckId}`,
+        JSON.stringify({ order: orderedCards.map((item) => item.id), index, counts }),
+      );
+    } catch {
+      // Storage can be unavailable (private mode); resuming is best-effort.
+    }
+  }, [hydrated, finished, deckId, orderedCards, index, counts]);
 
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
@@ -120,18 +178,28 @@ export function StudySession({
 
   return (
     <div className="mx-auto w-full max-w-xl">
-      <div className="mb-3 flex items-center justify-between text-xs text-stone-500">
-        <Link href={`/flashcards/${deckId}`} className="hover:text-stone-800">
+      <div className="mb-3 flex items-center justify-between gap-3 text-xs text-stone-500">
+        <Link href={`/flashcards/${deckId}`} className="truncate hover:text-stone-800">
           {deckName}
         </Link>
-        <span className="tabular-nums">
-          {index + 1} / {cards.length}
-        </span>
+        <div className="flex items-center gap-2.5">
+          <span className="tabular-nums">
+            {index + 1} / {orderedCards.length}
+          </span>
+          <Link
+            href={`/flashcards/${deckId}`}
+            aria-label="Exit study session"
+            title="Exit — cards you rated are already saved"
+            className="grid size-8 place-items-center rounded-full border border-stone-200 bg-white text-stone-400 transition-colors hover:border-stone-300 hover:bg-stone-50 hover:text-stone-700"
+          >
+            <X className="size-4" />
+          </Link>
+        </div>
       </div>
       <div className="h-1.5 overflow-hidden rounded-full bg-stone-200">
         <div
           className="h-full rounded-full bg-gradient-to-r from-indigo-500 via-violet-500 to-fuchsia-500 transition-all duration-300"
-          style={{ width: `${((index + (flipped ? 0.5 : 0)) / cards.length) * 100}%` }}
+          style={{ width: `${((index + (flipped ? 0.5 : 0)) / orderedCards.length) * 100}%` }}
         />
       </div>
 
@@ -171,7 +239,7 @@ export function StudySession({
       </div>
 
       <p className="mt-3 flex items-center justify-center gap-1 text-xs text-stone-400">
-        <X className="size-3" />
+        <Flame className="size-3 text-orange-400" />
         Rating a card keeps your streak alive, even for one card.
       </p>
     </div>
