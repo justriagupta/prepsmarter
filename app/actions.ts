@@ -16,7 +16,9 @@ import {
 import { dayKey } from "@/lib/date";
 import { requireUser } from "@/lib/session";
 
-const COLORS = ["indigo", "violet", "sky", "emerald", "amber", "rose"] as const;
+import { COURSE_COLORS } from "@/lib/colors";
+
+const COLORS = Object.keys(COURSE_COLORS) as (keyof typeof COURSE_COLORS)[];
 const RATINGS: ReviewRating[] = ["again", "hard", "good", "easy"];
 
 function text(form: FormData, key: string): string {
@@ -45,8 +47,7 @@ export async function createCourse(form: FormData) {
     userId: user.id,
     name: name.slice(0, 80),
     color: (COLORS as readonly string[]).includes(color) ? color : "indigo",
-  });
-  revalidatePath("/courses");
+  });  revalidatePath("/courses");
   revalidatePath("/dashboard");
 }
 

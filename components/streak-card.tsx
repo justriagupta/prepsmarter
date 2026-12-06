@@ -5,8 +5,8 @@ const DAY_LABELS = ["S", "M", "T", "W", "T", "F", "S"];
 
 export function StreakCard({ streak }: { streak: StreakSummary }) {
   return (
-    <div className="rounded-2xl border border-stone-200 bg-white p-4">
-      <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-stone-500">
+    <div className="rounded-2xl border border-orange-200 bg-gradient-to-br from-orange-50 via-amber-50 to-white p-4">
+      <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-orange-600">
         <Flame className="size-4 text-orange-500" />
         Streak
       </div>

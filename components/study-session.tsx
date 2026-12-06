@@ -130,7 +130,7 @@ export function StudySession({
       </div>
       <div className="h-1.5 overflow-hidden rounded-full bg-stone-200">
         <div
-          className="h-full rounded-full bg-indigo-600 transition-all duration-300"
+          className="h-full rounded-full bg-gradient-to-r from-indigo-500 via-violet-500 to-fuchsia-500 transition-all duration-300"
           style={{ width: `${((index + (flipped ? 0.5 : 0)) / cards.length) * 100}%` }}
         />
       </div>
@@ -138,9 +138,9 @@ export function StudySession({
       <button
         type="button"
         onClick={() => setFlipped((f) => !f)}
-        className="mt-5 flex min-h-72 w-full flex-col items-center justify-center rounded-2xl border border-stone-200 bg-white px-6 py-10 text-center shadow-sm transition-shadow hover:shadow-md"
+        className="mt-5 flex min-h-72 w-full flex-col items-center justify-center rounded-2xl border border-indigo-100 bg-white px-6 py-10 text-center shadow-sm transition-all hover:-translate-y-0.5 hover:border-indigo-200 hover:shadow-lg hover:shadow-indigo-100/60"
       >
-        <span className="text-[11px] font-medium uppercase tracking-wider text-stone-400">
+        <span className="text-[11px] font-semibold uppercase tracking-wider text-indigo-500">
           {flipped ? "Answer" : "Question"}
         </span>
         <span className="mt-3 whitespace-pre-wrap text-lg font-medium leading-relaxed">

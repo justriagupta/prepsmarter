@@ -1,12 +1,12 @@
 import { createCourse } from "@/app/actions";
 import { SubmitButton } from "@/components/submit-button";
-import { COURSE_COLORS, type CourseColor } from "@/components/course-badge";
+import { COURSE_COLORS, COURSE_COLOR_NAMES } from "@/lib/colors";
 
 export function CourseForm() {
   return (
     <form
       action={createCourse}
-      className="flex flex-col gap-2 rounded-xl border border-dashed border-stone-300 bg-stone-50/60 p-3"
+      className="flex flex-col gap-3 rounded-xl border border-dashed border-stone-300 bg-white/60 p-3"
     >
       <input
         name="name"
@@ -15,19 +15,32 @@ export function CourseForm() {
         placeholder="Course name, e.g. Organic Chemistry"
         className="h-9 rounded-lg border border-stone-300 bg-white px-3 text-sm outline-none placeholder:text-stone-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
       />
-      <div className="flex items-center justify-between gap-2">
-        <select
-          name="color"
-          aria-label="Course color"
-          defaultValue="indigo"
-          className="h-9 rounded-lg border border-stone-300 bg-white px-2.5 text-sm text-stone-700 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
-        >
-          {(Object.keys(COURSE_COLORS) as CourseColor[]).map((color) => (
-            <option key={color} value={color}>
-              {color[0].toUpperCase() + color.slice(1)}
-            </option>
+
+      <fieldset>
+        <legend className="mb-1.5 text-xs font-medium text-stone-500">Color</legend>
+        <div className="flex flex-wrap gap-2">
+          {COURSE_COLOR_NAMES.map((color) => (
+            <label
+              key={color}
+              className="cursor-pointer"
+              title={color[0].toUpperCase() + color.slice(1)}
+            >
+              <input
+                type="radio"
+                name="color"
+                value={color}
+                defaultChecked={color === "indigo"}
+                className="peer sr-only"
+              />
+              <span
+                className={`block size-6 rounded-full ring-offset-2 transition-transform peer-checked:ring-2 peer-checked:ring-stone-500 peer-checked:ring-offset-stone-50 peer-focus-visible:ring-2 hover:scale-110 ${COURSE_COLORS[color].dot}`}
+              />
+            </label>
           ))}
-        </select>
+        </div>
+      </fieldset>
+
+      <div className="flex justify-end">
         <SubmitButton size="sm">Add course</SubmitButton>
       </div>
     </form>

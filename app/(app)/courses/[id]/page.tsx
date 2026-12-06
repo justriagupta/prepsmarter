@@ -7,7 +7,7 @@ import { AssignmentForm } from "@/components/assignment-form";
 import { AssignmentList } from "@/components/assignment-list";
 import { DeckCard } from "@/components/deck-card";
 import { DeckForm } from "@/components/deck-form";
-import { courseColor } from "@/components/course-badge";
+import { courseColor } from "@/lib/colors";
 import { db } from "@/lib/db";
 import { assignments, cards, courses, decks } from "@/lib/db/schema";
 import { requireUser } from "@/lib/session";
@@ -54,26 +54,29 @@ export default async function CoursePage({ params }: { params: Promise<{ id: str
           <ArrowLeft className="size-3.5" />
           All courses
         </Link>
-        <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <span className={`size-3 rounded-full ${c.dot}`} />
-            <h1 className="text-2xl font-semibold tracking-tight">{course.name}</h1>
+        <div className={`relative mt-2 overflow-hidden rounded-2xl border p-5 ${c.banner}`}>
+          <span className={`absolute inset-x-0 top-0 h-1 ${c.bar}`} aria-hidden />
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+              <span className={`size-3.5 rounded-full ${c.dot}`} />
+              <h1 className="text-2xl font-semibold tracking-tight">{course.name}</h1>
+            </div>
+            <form action={deleteCourse}>
+              <input type="hidden" name="id" value={course.id} />
+              <button
+                type="submit"
+                className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-stone-500 transition-colors hover:bg-rose-50 hover:text-rose-700"
+              >
+                <Trash2 className="size-3.5" />
+                Delete course
+              </button>
+            </form>
           </div>
-          <form action={deleteCourse}>
-            <input type="hidden" name="id" value={course.id} />
-            <button
-              type="submit"
-              className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-stone-500 transition-colors hover:bg-rose-50 hover:text-rose-700"
-            >
-              <Trash2 className="size-3.5" />
-              Delete course
-            </button>
-          </form>
+          <p className="mt-1 text-sm text-stone-600">
+            {open.length} open · {completed.length} completed · {deckRows.length} deck
+            {deckRows.length === 1 ? "" : "s"}
+          </p>
         </div>
-        <p className="mt-1 text-sm text-stone-600">
-          {open.length} open · {completed.length} completed · {deckRows.length} deck
-          {deckRows.length === 1 ? "" : "s"}
-        </p>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">

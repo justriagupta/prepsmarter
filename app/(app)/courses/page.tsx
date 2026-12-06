@@ -2,7 +2,7 @@ import Link from "next/link";
 import { and, count, eq, isNull } from "drizzle-orm";
 import { ArrowRight, GraduationCap } from "lucide-react";
 import { CourseForm } from "@/components/course-form";
-import { courseColor } from "@/components/course-badge";
+import { courseColor } from "@/lib/colors";
 import { db } from "@/lib/db";
 import { assignments, courses, decks } from "@/lib/db/schema";
 import { buttonStyles } from "@/lib/ui";
@@ -41,7 +41,9 @@ export default async function CoursesPage() {
         <div className="lg:col-span-2">
           {courseRows.length === 0 ? (
             <div className="rounded-2xl border border-stone-200 bg-white p-10 text-center">
-              <GraduationCap className="mx-auto size-8 text-stone-300" />
+              <span className="mx-auto grid size-12 place-items-center rounded-2xl bg-gradient-to-br from-indigo-100 to-fuchsia-100 text-indigo-600">
+                <GraduationCap className="size-6" />
+              </span>
               <p className="mt-3 text-sm font-medium">No courses yet</p>
               <p className="mt-1 text-sm text-stone-500">
                 Add your classes to keep assignments and decks organized.
@@ -58,19 +60,25 @@ export default async function CoursesPage() {
                   <li key={course.id}>
                     <Link
                       href={`/courses/${course.id}`}
-                      className="group flex h-full flex-col rounded-2xl border border-stone-200 bg-white p-4 transition-colors hover:border-stone-300 hover:bg-stone-50/50"
+                      className={`group relative flex h-full flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white p-4 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-stone-200/60 ${c.cardHover}`}
                     >
+                      <span className={`absolute inset-x-0 top-0 h-1 ${c.bar}`} aria-hidden />
+
                       <div className="flex items-center gap-2">
                         <span className={`size-2.5 rounded-full ${c.dot}`} />
                         <span className="truncate text-sm font-semibold">{course.name}</span>
                       </div>
+
                       <p className="mt-2 text-xs text-stone-500">
                         {open} open assignment{open === 1 ? "" : "s"} · {decksCount} deck
                         {decksCount === 1 ? "" : "s"}
                       </p>
-                      <span className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-indigo-600 opacity-0 transition-opacity group-hover:opacity-100">
+
+                      <span
+                        className={`mt-3 inline-flex w-fit items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-semibold ${c.chip}`}
+                      >
                         Open course
-                        <ArrowRight className="size-3" />
+                        <ArrowRight className="size-3 transition-transform group-hover:translate-x-0.5" />
                       </span>
                     </Link>
                   </li>
@@ -83,12 +91,15 @@ export default async function CoursesPage() {
         <section className="h-fit rounded-2xl border border-stone-200 bg-white p-4">
           <h2 className="text-sm font-semibold">Add a course</h2>
           <p className="mt-0.5 text-xs text-stone-500">
-            Pick a color so you can spot it at a glance.
+            Pick any of the 13 colors so you can spot it at a glance.
           </p>
           <div className="mt-3">
             <CourseForm />
           </div>
-          <Link href="/assignments" className={buttonStyles({ variant: "ghost", size: "sm", className: "mt-2 w-full" })}>
+          <Link
+            href="/assignments"
+            className={buttonStyles({ variant: "ghost", size: "sm", className: "mt-2 w-full" })}
+          >
             Go to assignments
           </Link>
         </section>

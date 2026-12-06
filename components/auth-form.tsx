@@ -40,14 +40,14 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
   return (
     <div className="flex min-h-dvh flex-col items-center justify-center px-4 py-10">
       <Link href="/" className="mb-8 flex items-center gap-2">
-        <span className="grid size-9 place-items-center rounded-xl bg-indigo-600 text-white">
+        <span className="grid size-9 place-items-center rounded-xl bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-500 text-white shadow-lg shadow-indigo-600/25">
           <Flame className="size-5" />
         </span>
         <span className="text-lg font-semibold tracking-tight">StudyStreak</span>
       </Link>
 
-      <div className="w-full max-w-sm rounded-2xl border border-stone-200 bg-white p-6 shadow-sm">
-        <h1 className="text-xl font-semibold tracking-tight">
+      <div className="w-full max-w-sm rounded-2xl border border-stone-200 bg-white/90 p-6 shadow-xl shadow-indigo-950/5 backdrop-blur">
+        <h1 className="bg-gradient-to-r from-indigo-700 to-violet-700 bg-clip-text text-xl font-semibold tracking-tight text-transparent">
           {isSignup ? "Start your streak" : "Welcome back"}
         </h1>
         <p className="mt-1 text-sm text-stone-500">

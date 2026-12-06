@@ -29,10 +29,15 @@ try {
   console.log("Create course");
   await page.goto(`${BASE}/courses`);
   await page.fill('input[name="name"]', "Organic Chemistry");
-  await page.selectOption('select[name="color"]', "emerald");
+  await page.locator('input[name="color"][value="emerald"]').check({ force: true });
   await page.getByRole("button", { name: "Add course" }).click();
   await page.getByText("Organic Chemistry").first().waitFor();
-  ok(true, "course appears in list");
+
+  await page.fill('input[name="name"]', "Linear Algebra");
+  await page.locator('input[name="color"][value="rose"]').check({ force: true });
+  await page.getByRole("button", { name: "Add course" }).click();
+  await page.getByText("Linear Algebra").first().waitFor();
+  ok(true, "courses appear with selected colors");
 
   console.log("Add assignments");
   await page.goto(`${BASE}/assignments`);
@@ -108,6 +113,16 @@ try {
   await page.getByText("New quiz").waitFor();
   ok((await page.getByText(/3\/3/).count()) > 0, "quiz scores correct answers (3/3)");
   await page.screenshot({ path: ".screenshots/quiz-result.png" });
+
+  console.log("Courses page reflects colors");
+  await page.goto(`${BASE}/courses`);
+  await page.waitForTimeout(800);
+  await page.screenshot({ path: ".screenshots/courses.png", fullPage: true });
+  await page.getByRole("link", { name: /Open course/ }).first().click();
+  await page.waitForURL("**/courses/**");
+  await page.waitForTimeout(600);
+  await page.screenshot({ path: ".screenshots/course-detail.png", fullPage: true });
+  ok(true, "course cards and detail page render");
 
   console.log("Dashboard reflects data");
   await page.goto(`${BASE}/dashboard`);

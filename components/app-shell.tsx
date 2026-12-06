@@ -14,10 +14,38 @@ import { authClient } from "@/lib/auth-client";
 import type { StreakSummary } from "@/lib/streak";
 
 const NAV = [
-  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/assignments", label: "Assignments", icon: ListChecks },
-  { href: "/courses", label: "Courses", icon: GraduationCap },
-  { href: "/flashcards", label: "Flashcards", icon: Layers },
+  {
+    href: "/dashboard",
+    label: "Dashboard",
+    icon: LayoutDashboard,
+    iconClass: "text-indigo-500",
+    active: "bg-indigo-50 text-indigo-700",
+    activeText: "text-indigo-600",
+  },
+  {
+    href: "/assignments",
+    label: "Assignments",
+    icon: ListChecks,
+    iconClass: "text-sky-500",
+    active: "bg-sky-50 text-sky-700",
+    activeText: "text-sky-600",
+  },
+  {
+    href: "/courses",
+    label: "Courses",
+    icon: GraduationCap,
+    iconClass: "text-emerald-500",
+    active: "bg-emerald-50 text-emerald-700",
+    activeText: "text-emerald-600",
+  },
+  {
+    href: "/flashcards",
+    label: "Flashcards",
+    icon: Layers,
+    iconClass: "text-amber-500",
+    active: "bg-amber-50 text-amber-700",
+    activeText: "text-amber-600",
+  },
 ];
 
 export function AppShell({
@@ -42,47 +70,48 @@ export function AppShell({
 
   return (
     <div className="min-h-dvh">
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-stone-200 bg-white lg:flex">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-stone-200/80 bg-white/80 backdrop-blur-xl lg:flex">
         <div className="flex h-16 items-center gap-2 px-6">
-          <span className="grid size-8 place-items-center rounded-lg bg-indigo-600 text-white">
+          <span className="grid size-8 place-items-center rounded-xl bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-500 text-white shadow-lg shadow-indigo-600/25">
             <Flame className="size-4.5" />
           </span>
           <span className="text-base font-semibold tracking-tight">StudyStreak</span>
         </div>
 
         <nav className="flex flex-col gap-1 px-3">
-          {NAV.map(({ href, label, icon: Icon }) => (
-            <Link
-              key={href}
-              href={href}
-              className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
-                isActive(href)
-                  ? "bg-indigo-50 text-indigo-700"
-                  : "text-stone-600 hover:bg-stone-100 hover:text-stone-900"
-              }`}
-            >
-              <Icon className="size-4.5" />
-              {label}
-            </Link>
-          ))}
+          {NAV.map(({ href, label, icon: Icon, iconClass, active }) => {
+            const current = isActive(href);
+            return (
+              <Link
+                key={href}
+                href={href}
+                className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                  current ? active : "text-stone-600 hover:bg-stone-100 hover:text-stone-900"
+                }`}
+              >
+                <Icon className={`size-4.5 ${current ? "" : iconClass}`} />
+                {label}
+              </Link>
+            );
+          })}
         </nav>
 
         <div className="mt-6 px-3">
-          <div className="rounded-xl border border-stone-200 bg-stone-50 px-3 py-2.5">
-            <div className="flex items-center gap-1.5 text-xs font-medium text-stone-500">
+          <div className="rounded-xl border border-orange-200 bg-gradient-to-br from-orange-50 to-amber-50 px-3 py-2.5">
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-orange-700">
               <Flame className="size-3.5 text-orange-500" />
               {streak.current === 0
                 ? "No streak yet"
                 : `${streak.current} day${streak.current === 1 ? "" : "s"} strong`}
             </div>
-            <p className="mt-0.5 text-xs text-stone-400">
+            <p className="mt-0.5 text-xs text-orange-600/70">
               {streak.studiedToday ? "Studied today ✓" : "Study today to extend it"}
             </p>
           </div>
         </div>
 
         <div className="mt-auto flex items-center gap-3 border-t border-stone-200 p-4">
-          <span className="grid size-9 shrink-0 place-items-center rounded-full bg-indigo-100 text-sm font-semibold text-indigo-700">
+          <span className="grid size-9 shrink-0 place-items-center rounded-full bg-gradient-to-br from-indigo-500 to-fuchsia-500 text-sm font-semibold text-white shadow-sm">
             {initial}
           </span>
           <div className="min-w-0 flex-1">
@@ -91,7 +120,7 @@ export function AppShell({
           </div>
           <button
             onClick={signOut}
-            className="rounded-lg p-2 text-stone-400 transition-colors hover:bg-stone-100 hover:text-stone-700"
+            className="rounded-lg p-2 text-stone-400 transition-colors hover:bg-rose-50 hover:text-rose-600"
             title="Sign out"
             aria-label="Sign out"
           >
@@ -100,21 +129,21 @@ export function AppShell({
         </div>
       </aside>
 
-      <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-stone-200 bg-white/90 px-4 backdrop-blur lg:hidden">
+      <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-stone-200/80 bg-white/85 px-4 backdrop-blur-xl lg:hidden">
         <div className="flex items-center gap-2">
-          <span className="grid size-7 place-items-center rounded-lg bg-indigo-600 text-white">
+          <span className="grid size-7 place-items-center rounded-lg bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-500 text-white shadow-sm shadow-indigo-600/25">
             <Flame className="size-4" />
           </span>
           <span className="text-sm font-semibold tracking-tight">StudyStreak</span>
         </div>
         <div className="flex items-center gap-1">
-          <span className="inline-flex items-center gap-1 rounded-full bg-orange-50 px-2.5 py-1 text-xs font-semibold text-orange-600">
+          <span className="inline-flex items-center gap-1 rounded-full border border-orange-200 bg-gradient-to-r from-orange-50 to-amber-50 px-2.5 py-1 text-xs font-semibold text-orange-600">
             <Flame className="size-3.5" />
             {streak.current}
           </span>
           <button
             onClick={signOut}
-            className="rounded-lg p-2 text-stone-400 hover:bg-stone-100 hover:text-stone-700"
+            className="rounded-lg p-2 text-stone-400 hover:bg-rose-50 hover:text-rose-600"
             aria-label="Sign out"
           >
             <LogOut className="size-4" />
@@ -128,16 +157,16 @@ export function AppShell({
         </div>
       </main>
 
-      <nav className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-4 border-t border-stone-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden">
-        {NAV.map(({ href, label, icon: Icon }) => (
+      <nav className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-4 border-t border-stone-200/80 bg-white/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden">
+        {NAV.map(({ href, label, icon: Icon, iconClass, activeText }) => (
           <Link
             key={href}
             href={href}
             className={`flex flex-col items-center gap-1 py-2.5 text-[10px] font-medium ${
-              isActive(href) ? "text-indigo-600" : "text-stone-500"
+              isActive(href) ? activeText : "text-stone-500"
             }`}
           >
-            <Icon className="size-5" />
+            <Icon className={`size-5 ${isActive(href) ? "" : iconClass}`} />
             {label}
           </Link>
         ))}

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { BookOpen, Layers, Trash2 } from "lucide-react";
 import { deleteDeck } from "@/app/actions";
+import { courseColor } from "@/lib/colors";
 import { buttonStyles } from "@/lib/ui";
 import type { Course, Deck } from "@/lib/db/schema";
 
@@ -16,14 +17,19 @@ export function DeckCard({
   deleteDeckAction?: boolean;
 }) {
   const canStudy = cardCount > 0;
+  const c = courseColor(course?.color ?? "violet");
 
   return (
-    <div className="flex h-full flex-col rounded-2xl border border-stone-200 bg-white p-4">
+    <div
+      className={`group relative flex h-full flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white p-4 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-stone-200/60 ${c.cardHover}`}
+    >
+      <span className={`absolute inset-x-0 top-0 h-1 ${c.bar}`} aria-hidden />
+
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <Link
             href={`/flashcards/${deck.id}`}
-            className="block truncate text-sm font-semibold hover:text-indigo-700"
+            className="block truncate text-sm font-semibold hover:underline"
           >
             {deck.name}
           </Link>
@@ -45,16 +51,16 @@ export function DeckCard({
         )}
       </div>
 
-      <div className="mt-2 flex items-center gap-2 text-xs text-stone-500">
-        <span className="inline-flex items-center gap-1">
-          <Layers className="size-3.5" />
+      <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
+        <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-medium ${c.chip}`}>
+          <Layers className="size-3" />
           {cardCount} card{cardCount === 1 ? "" : "s"}
         </span>
         {course && (
-          <>
-            <span aria-hidden>·</span>
-            <span className="truncate">{course.name}</span>
-          </>
+          <span className="inline-flex items-center gap-1.5 text-stone-500">
+            <span className={`size-1.5 rounded-full ${c.dot}`} />
+            {course.name}
+          </span>
         )}
       </div>
 

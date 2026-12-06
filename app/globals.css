@@ -11,6 +11,11 @@
 
 body {
   background-color: var(--color-stone-50);
+  background-image:
+    radial-gradient(55rem 32rem at 105% -8%, color-mix(in srgb, var(--color-indigo-200) 55%, transparent), transparent 62%),
+    radial-gradient(42rem 28rem at -12% 4%, color-mix(in srgb, var(--color-fuchsia-200) 45%, transparent), transparent 60%),
+    radial-gradient(46rem 30rem at 45% 112%, color-mix(in srgb, var(--color-emerald-100) 70%, transparent), transparent 62%);
+  background-attachment: fixed;
   color: var(--color-stone-900);
   font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
 }

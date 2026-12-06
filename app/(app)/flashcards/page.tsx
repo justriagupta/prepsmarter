@@ -36,7 +36,9 @@ export default async function FlashcardsPage() {
         <div className="lg:col-span-2">
           {deckRows.length === 0 ? (
             <div className="rounded-2xl border border-stone-200 bg-white p-10 text-center">
-              <Layers className="mx-auto size-8 text-stone-300" />
+              <span className="mx-auto grid size-12 place-items-center rounded-2xl bg-gradient-to-br from-violet-100 to-fuchsia-100 text-violet-600">
+                <Layers className="size-6" />
+              </span>
               <p className="mt-3 text-sm font-medium">No decks yet</p>
               <p className="mt-1 text-sm text-stone-500">
                 Create your first deck and add a few cards — you can do it in a minute.

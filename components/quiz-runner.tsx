@@ -106,7 +106,7 @@ export function QuizRunner({
       </div>
       <div className="h-1.5 overflow-hidden rounded-full bg-stone-200">
         <div
-          className="h-full rounded-full bg-indigo-600 transition-all duration-300"
+          className="h-full rounded-full bg-gradient-to-r from-indigo-500 via-violet-500 to-fuchsia-500 transition-all duration-300"
           style={{ width: `${(index / questions.length) * 100}%` }}
         />
       </div>
