@@ -2,6 +2,7 @@
 
 import { and, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
+import { AiError, generateFlashcards, type GeneratedCard, type GenerationMode, type GenerationResult } from "@/lib/ai";
 import { db } from "@/lib/db";
 import {
   assignments,
@@ -223,4 +224,98 @@ export async function recordQuizAttempt(deckId: string, total: number, correct: 
     correct: Math.max(0, Math.round(correct)),
   });
   await logStudyDay(user.id);
+}
+
+export async function generateCardsAction(input: {
+  mode: GenerationMode;
+  text: string;
+  count: number;
+}): Promise<
+  { ok: true; result: GenerationResult } | { ok: false; error: string }
+> {
+  await requireUser();
+
+  try {
+    const result = await generateFlashcards(input);
+    return { ok: true, result };
+  } catch (error) {
+    if (error instanceof AiError) {
+      return { ok: false, error: error.message };
+    }
+    console.error("AI generation failed", error);
+    return {
+      ok: false,
+      error: "Couldn't generate cards right now. Check your connection and try again.",
+    };
+  }
+}
+
+export async function saveGeneratedDeck(input: {
+  deckId: string | null;
+  courseId: string | null;
+  name: string;
+  cards: GeneratedCard[];
+}): Promise<{ ok: true; deckId: string } | { ok: false; error: string }> {
+  const user = await requireUser();
+
+  const cleaned = (input.cards ?? [])
+    .map((card) => ({
+      front: card.front?.trim().slice(0, 500) ?? "",
+      back: card.back?.trim().slice(0, 1000) ?? "",
+    }))
+    .filter((card) => card.front.length > 0 && card.back.length > 0)
+    .slice(0, 50);
+
+  if (cleaned.length === 0) {
+    return { ok: false, error: "There are no cards to save." };
+  }
+
+  let deckId = input.deckId;
+
+  if (deckId) {
+    const [existing] = await db
+      .select({ id: decks.id })
+      .from(decks)
+      .where(and(eq(decks.id, deckId), eq(decks.userId, user.id)))
+      .limit(1);
+    if (!existing) return { ok: false, error: "That deck no longer exists." };
+  } else {
+    let courseId: string | null = null;
+    if (input.courseId) {
+      const [course] = await db
+        .select({ id: courses.id })
+        .from(courses)
+        .where(and(eq(courses.id, input.courseId), eq(courses.userId, user.id)))
+        .limit(1);
+      courseId = course?.id ?? null;
+    }
+
+    const name = input.name.trim().slice(0, 120) || "AI generated deck";
+    const [created] = await db
+      .insert(decks)
+      .values({
+        userId: user.id,
+        courseId,
+        name,
+        description: "Generated with AI",
+      })
+      .returning({ id: decks.id });
+
+    deckId = created.id;
+  }
+
+  await db.insert(cards).values(
+    cleaned.map((card) => ({
+      deckId: deckId as string,
+      front: card.front,
+      back: card.back,
+    })),
+  );
+
+  revalidatePath("/flashcards");
+  revalidatePath(`/flashcards/${deckId}`);
+  revalidatePath("/dashboard");
+  revalidatePath("/courses");
+
+  return { ok: true, deckId };
 }

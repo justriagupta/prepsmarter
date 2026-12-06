@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { and, asc, eq } from "drizzle-orm";
-import { ArrowLeft, BookOpen, Trash2 } from "lucide-react";
+import { ArrowLeft, BookOpen, Sparkles, Trash2 } from "lucide-react";
 import { deleteCard, deleteDeck } from "@/app/actions";
 import { CardForm } from "@/components/card-form";
 import { CourseBadge } from "@/components/course-badge";
@@ -75,6 +75,13 @@ export default async function DeckPage({ params }: { params: Promise<{ id: strin
                 </Link>
               </>
             )}
+            <Link
+              href={`/flashcards/generate?deck=${deck.id}`}
+              className={buttonStyles({ variant: "ghost", size: "sm" })}
+            >
+              <Sparkles className="size-3.5" />
+              Generate more
+            </Link>
             <form action={deleteDeck}>
               <input type="hidden" name="id" value={deck.id} />
               <button

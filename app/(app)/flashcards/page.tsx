@@ -1,5 +1,6 @@
+import Link from "next/link";
 import { and, asc, count, eq } from "drizzle-orm";
-import { Layers } from "lucide-react";
+import { Layers, Sparkles } from "lucide-react";
 import { DeckCard } from "@/components/deck-card";
 import { DeckForm } from "@/components/deck-form";
 import { db } from "@/lib/db";
@@ -24,12 +25,21 @@ export default async function FlashcardsPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <header>
-        <h1 className="text-2xl font-semibold tracking-tight">Flashcards</h1>
-        <p className="mt-1 text-sm text-stone-600">
-          Build decks as you go. Study mode flips cards; quiz mode tests you with
-          multiple choice.
-        </p>
+      <header className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight">Flashcards</h1>
+          <p className="mt-1 text-sm text-stone-600">
+            Build decks as you go. Study mode flips cards; quiz mode tests you with
+            multiple choice.
+          </p>
+        </div>
+        <Link
+          href="/flashcards/generate"
+          className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 px-3.5 text-sm font-medium text-white shadow-sm shadow-indigo-600/25 transition-all hover:-translate-y-0.5 hover:shadow-md hover:shadow-indigo-600/25"
+        >
+          <Sparkles className="size-4" />
+          Generate with AI
+        </Link>
       </header>
 
       <div className="grid gap-6 lg:grid-cols-3">
@@ -41,8 +51,18 @@ export default async function FlashcardsPage() {
               </span>
               <p className="mt-3 text-sm font-medium">No decks yet</p>
               <p className="mt-1 text-sm text-stone-500">
-                Create your first deck and add a few cards — you can do it in a minute.
+                Create your first deck and add a few cards — or let AI turn your notes
+                into cards.
               </p>
+              <div className="mt-4 flex justify-center gap-2">
+                <Link
+                  href="/flashcards/generate"
+                  className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 px-3.5 text-sm font-medium text-white shadow-sm shadow-indigo-600/25 hover:-translate-y-0.5 hover:shadow-md"
+                >
+                  <Sparkles className="size-4" />
+                  Generate from notes
+                </Link>
+              </div>
             </div>
           ) : (
             <ul className="grid gap-3 sm:grid-cols-2">

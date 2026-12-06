@@ -39,7 +39,27 @@ so Next is configured to externalize it.
 - **Flashcards** with decks per course, study mode (Again/Hard/Good/Easy,
   keyboard shortcuts 1–4, Space to flip), and quiz mode that builds distractors
   from other cards in the deck.
+- **AI generation** — paste a page of notes/vocabulary or describe a topic, get a
+  preview of suggested cards, edit or delete any, then save to a new or existing
+  deck.
 - **Quiz attempts** and **card reviews** recorded for future spaced repetition.
+
+## AI setup
+
+Generation is provider-agnostic and only runs server-side. Add one key to
+`.env.local`, then restart the dev server:
+
+```bash
+OPENAI_API_KEY=sk-...          # or ANTHROPIC_API_KEY=sk-ant-...
+# optional
+AI_MODEL=gpt-4.1-mini
+AI_BASE_URL=http://localhost:11434/v1   # Ollama / LM Studio / any OpenAI-compatible server
+```
+
+Without a key, `/flashcards/generate` still renders but explains how to connect
+a provider. Notes are sent to that provider at generation time; generated cards
+are not saved until the student clicks save, and every card can be edited or
+removed first. Input is capped at 20,000 characters and 20 cards per request.
 
 ## Data model
 
@@ -57,10 +77,20 @@ key per user.
 ```bash
 npm run test:quiz   # quiz generator invariants (no server needed)
 npm run test:e2e    # full browser flow: signup → course → assignment → cards → study → quiz
+npm run test:ai     # AI generation flow against a local mock provider (no API key needed)
 ```
 
 `test:e2e` expects `npm run dev` to be running and uses the installed Google
 Chrome (`executablePath` at the top of `scripts/e2e.mjs`).
+
+To run the AI flow test without spending credits, start the mock provider and a
+dev server pointed at it, then run `test:ai`:
+
+```bash
+npm run mock:ai &   # OpenAI-compatible server on :4444
+OPENAI_API_KEY=mock AI_BASE_URL=http://localhost:4444/v1 AI_MODEL=mock-model npm run dev &
+npm run test:ai
+```
 
 ## Roadmap
 
