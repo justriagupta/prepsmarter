@@ -98,6 +98,7 @@ key per user.
 
 ```bash
 npm run test:quiz      # quiz generator invariants (no server needed)
+npm run test:json      # JSON recovery for messy/truncated model output (no server needed)
 npm run test:e2e       # full browser flow: signup → course → assignment → cards → study → quiz
 npm run test:ai        # AI generation flow against a local mock provider (no API key needed)
 npm run test:ai:live   # one real generation against the configured provider (spends a few tokens)

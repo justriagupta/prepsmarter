@@ -6,11 +6,18 @@ import {
   type GenerationMode,
   type GenerationResult,
 } from "./ai-shared";
+import { extractJson, JsonExtractionError, looksTruncated } from "./json-repair";
 
 export { CARD_COUNTS, MAX_NOTES_CHARS, MIN_NOTES_CHARS };
 export type { CardCount, GeneratedCard, GenerationMode, GenerationResult } from "./ai-shared";
 
 export class AiError extends Error {}
+
+/**
+ * Errors worth retrying once: empty content, truncated output, unparseable
+ * JSON. Shared by every provider.
+ */
+class AiTransientError extends AiError {}
 
 type AiConfig = {
   provider: "openai" | "anthropic";
@@ -108,6 +115,7 @@ export function buildPrompt(input: {
     "- Do not duplicate cards or test the same fact twice.",
     "- Use the same language as the source material.",
     "- Never invent facts that are not supported by the material.",
+    "- Work quickly: keep internal reasoning brief, then answer.",
     "- Suggest a short deck title (max 6 words).",
     'Respond with JSON only: {"deckName": string, "cards": [{"front": string, "back": string}]}',
   ].join("\n");
@@ -120,30 +128,21 @@ export function buildPrompt(input: {
   return { system, user };
 }
 
-function extractJson(raw: string): unknown {
-  const cleaned = raw
-    .trim()
-    .replace(/^```(?:json)?\s*/i, "")
-    .replace(/\s*```$/, "")
-    .trim();
+const REQUEST_TIMEOUT_MS = 75_000;
+const FIRST_ATTEMPT_TOKENS = 4096;
+const RETRY_TOKENS = 8192;
 
+function parseContent(content: string, finishReason: string | undefined): unknown {
   try {
-    return JSON.parse(cleaned);
-  } catch {
-    // Fall through to brace extraction.
-  }
+    return extractJson(content);
+  } catch (error) {
+    if (!(error instanceof JsonExtractionError)) throw error;
 
-  const start = cleaned.indexOf("{");
-  const end = cleaned.lastIndexOf("}");
-  if (start !== -1 && end > start) {
-    try {
-      return JSON.parse(cleaned.slice(start, end + 1));
-    } catch {
-      // Fall through to error.
+    if (looksTruncated(content) || finishReason === "length") {
+      throw new AiTransientError("The AI response was cut off before it finished.");
     }
+    throw new AiTransientError("The AI response wasn't valid JSON.");
   }
-
-  throw new AiError("The AI response wasn't valid JSON. Try again.");
 }
 
 function httpError(status: number): AiError {
@@ -163,8 +162,13 @@ function httpError(status: number): AiError {
   return new AiError(`The AI provider returned an error (HTTP ${status}). Try again.`);
 }
 
-async function callOpenAI(config: AiConfig, system: string, user: string): Promise<unknown> {
-  async function request(withSchema: boolean) {
+async function callOpenAI(
+  config: AiConfig,
+  system: string,
+  user: string,
+  maxTokens: number,
+): Promise<unknown> {
+  async function request(withSchema: boolean, tokens: number) {
     return fetch(`${config.baseURL}/chat/completions`, {
       method: "POST",
       headers: {
@@ -174,7 +178,7 @@ async function callOpenAI(config: AiConfig, system: string, user: string): Promi
       body: JSON.stringify({
         model: config.model,
         temperature: 0.4,
-        max_tokens: 3000,
+        max_tokens: tokens,
         messages: [
           { role: "system", content: system },
           { role: "user", content: user },
@@ -188,27 +192,45 @@ async function callOpenAI(config: AiConfig, system: string, user: string): Promi
             }
           : {}),
       }),
-      signal: AbortSignal.timeout(60_000),
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });
   }
 
-  let response = await request(true);
+  let response = await request(true, maxTokens);
   if (response.status === 400 || response.status === 422) {
     // Some OpenAI-compatible servers (Ollama, LM Studio) don't support json_schema.
-    response = await request(false);
+    response = await request(false, maxTokens);
+  }
+  if (response.status === 400 && maxTokens > 2048) {
+    // The model's output limit can be lower than our retry budget.
+    response = await request(false, 2048);
   }
 
   if (!response.ok) throw httpError(response.status);
 
   const data = (await response.json()) as {
-    choices?: { message?: { content?: string } }[];
+    choices?: { message?: { content?: string | null }; finish_reason?: string }[];
   };
-  const content = data.choices?.[0]?.message?.content;
-  if (!content) throw new AiError("The AI provider returned an empty response. Try again.");
-  return extractJson(content);
+  const choice = data.choices?.[0];
+  const content = choice?.message?.content;
+
+  if (typeof content !== "string" || content.trim().length === 0) {
+    throw new AiTransientError(
+      choice?.finish_reason === "length"
+        ? "The AI ran out of room before writing an answer."
+        : "The AI provider returned an empty response.",
+    );
+  }
+
+  return parseContent(content, choice?.finish_reason);
 }
 
-async function callAnthropic(config: AiConfig, system: string, user: string): Promise<unknown> {
+async function callAnthropic(
+  config: AiConfig,
+  system: string,
+  user: string,
+  maxTokens: number,
+): Promise<unknown> {
   const response = await fetch(`${config.baseURL}/v1/messages`, {
     method: "POST",
     headers: {
@@ -218,7 +240,7 @@ async function callAnthropic(config: AiConfig, system: string, user: string): Pr
     },
     body: JSON.stringify({
       model: config.model,
-      max_tokens: 3000,
+      max_tokens: maxTokens,
       temperature: 0.4,
       system,
       messages: [{ role: "user", content: user }],
@@ -231,16 +253,23 @@ async function callAnthropic(config: AiConfig, system: string, user: string): Pr
       ],
       tool_choice: { type: "tool", name: "make_flashcards" },
     }),
-    signal: AbortSignal.timeout(60_000),
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
   });
 
   if (!response.ok) throw httpError(response.status);
 
   const data = (await response.json()) as {
     content?: { type: string; input?: unknown }[];
+    stop_reason?: string;
   };
   const toolUse = data.content?.find((block) => block.type === "tool_use");
-  if (!toolUse?.input) throw new AiError("The AI provider returned an empty response. Try again.");
+  if (!toolUse?.input) {
+    throw new AiTransientError(
+      data.stop_reason === "max_tokens"
+        ? "The AI ran out of room before writing an answer."
+        : "The AI provider returned an empty response.",
+    );
+  }
   return toolUse.input;
 }
 
@@ -298,10 +327,28 @@ export async function generateFlashcards(input: {
   const count = (CARD_COUNTS as readonly number[]).includes(input.count) ? input.count : 10;
   const { system, user } = buildPrompt({ mode: input.mode, text, count });
 
-  const raw =
-    config.provider === "openai"
-      ? await callOpenAI(config, system, user)
-      : await callAnthropic(config, system, user);
+  const retrySystem = [
+    system,
+    "Your previous reply was cut off. This time, reply with compact JSON only and keep every answer under 20 words.",
+  ].join("\n");
 
-  return normalizeGeneration(raw, count);
+  let lastError: AiTransientError | null = null;
+
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    const tokens = attempt === 1 ? FIRST_ATTEMPT_TOKENS : RETRY_TOKENS;
+    try {
+      const raw =
+        config.provider === "openai"
+          ? await callOpenAI(config, attempt === 1 ? system : retrySystem, user, tokens)
+          : await callAnthropic(config, attempt === 1 ? system : retrySystem, user, tokens);
+      return normalizeGeneration(raw, count);
+    } catch (error) {
+      if (!(error instanceof AiTransientError)) throw error;
+      lastError = error;
+    }
+  }
+
+  throw new AiError(
+    `${lastError?.message ?? "The AI response was incomplete."} Try again, or ask for fewer cards.`,
+  );
 }
