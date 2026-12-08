@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { and, count, eq, isNull } from "drizzle-orm";
-import { ArrowRight, GraduationCap } from "lucide-react";
+import { ArrowRight, GraduationCap, Link2 } from "lucide-react";
 import { CourseForm } from "@/components/course-form";
 import { courseColor } from "@/lib/colors";
 import { db } from "@/lib/db";
@@ -65,8 +65,16 @@ export default async function CoursesPage() {
                       <span className={`absolute inset-x-0 top-0 h-1 ${c.bar}`} aria-hidden />
 
                       <div className="flex items-center gap-2">
-                        <span className={`size-2.5 rounded-full ${c.dot}`} />
-                        <span className="truncate text-sm font-semibold">{course.name}</span>
+                        <span className={`size-2.5 shrink-0 rounded-full ${c.dot}`} />
+                        <span className="flex min-w-0 items-center gap-1.5">
+                          <span className="truncate text-sm font-semibold">{course.name}</span>
+                          {course.canvasCourseId && (
+                            <Link2
+                              className="size-3 shrink-0 text-stone-400"
+                              aria-label="Imported from Canvas"
+                            />
+                          )}
+                        </span>
                       </div>
 
                       <p className="mt-2 text-xs text-stone-500">

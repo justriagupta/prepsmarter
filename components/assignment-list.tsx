@@ -1,4 +1,4 @@
-import { Check, Trash2 } from "lucide-react";
+import { Check, ExternalLink, Trash2 } from "lucide-react";
 import { deleteAssignment, toggleAssignment } from "@/app/actions";
 import { CourseBadge } from "@/components/course-badge";
 import type { Assignment, Course } from "@/lib/db/schema";
@@ -69,7 +69,20 @@ export function AssignmentList({
                   done ? "text-stone-400 line-through" : "font-medium text-stone-800"
                 }`}
               >
-                {assignment.title}
+                {assignment.canvasUrl ? (
+                  <a
+                    href={assignment.canvasUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    title="Open in Canvas"
+                    className="inline-flex max-w-full items-center gap-1 align-bottom hover:text-indigo-600 hover:underline"
+                  >
+                    <span className="truncate">{assignment.title}</span>
+                    <ExternalLink className="size-3 shrink-0 text-stone-300" />
+                  </a>
+                ) : (
+                  assignment.title
+                )}
               </p>
               {course && (
                 <div className="mt-1">

@@ -13,6 +13,18 @@ const createdAt = () =>
     .notNull()
     .$defaultFn(() => new Date());
 
+export const canvasAccounts = sqliteTable("canvas_accounts", {
+  id: id(),
+  userId: text("user_id")
+    .notNull()
+    .unique()
+    .references(() => user.id, { onDelete: "cascade" }),
+  baseUrl: text("base_url").notNull(),
+  tokenCiphertext: text("token_ciphertext").notNull(),
+  lastImportedAt: integer("last_imported_at", { mode: "timestamp_ms" }),
+  createdAt: createdAt(),
+});
+
 export const courses = sqliteTable(
   "courses",
   {
@@ -22,9 +34,13 @@ export const courses = sqliteTable(
       .references(() => user.id, { onDelete: "cascade" }),
     name: text("name").notNull(),
     color: text("color").notNull().default("indigo"),
+    canvasCourseId: text("canvas_course_id"),
     createdAt: createdAt(),
   },
-  (table) => [index("courses_user_id_idx").on(table.userId)],
+  (table) => [
+    index("courses_user_id_idx").on(table.userId),
+    uniqueIndex("courses_user_canvas_idx").on(table.userId, table.canvasCourseId),
+  ],
 );
 
 export const assignments = sqliteTable(
@@ -39,12 +55,15 @@ export const assignments = sqliteTable(
     notes: text("notes"),
     dueAt: integer("due_at", { mode: "timestamp_ms" }),
     completedAt: integer("completed_at", { mode: "timestamp_ms" }),
+    canvasAssignmentId: text("canvas_assignment_id"),
+    canvasUrl: text("canvas_url"),
     createdAt: createdAt(),
   },
   (table) => [
     index("assignments_user_id_idx").on(table.userId),
     index("assignments_course_id_idx").on(table.courseId),
     index("assignments_due_at_idx").on(table.dueAt),
+    uniqueIndex("assignments_user_canvas_idx").on(table.userId, table.canvasAssignmentId),
   ],
 );
 
@@ -135,6 +154,7 @@ export const quizAttempts = sqliteTable(
   (table) => [index("quiz_attempts_user_id_idx").on(table.userId)],
 );
 
+export type CanvasAccount = typeof canvasAccounts.$inferSelect;
 export type Course = typeof courses.$inferSelect;
 export type Assignment = typeof assignments.$inferSelect;
 export type Deck = typeof decks.$inferSelect;

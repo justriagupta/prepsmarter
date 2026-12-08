@@ -9,6 +9,7 @@ import {
   LayoutDashboard,
   ListChecks,
   LogOut,
+  Settings,
 } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
 import type { StreakSummary } from "@/lib/streak";
@@ -45,6 +46,14 @@ const NAV = [
     iconClass: "text-amber-500",
     active: "bg-amber-50 text-amber-700",
     activeText: "text-amber-600",
+  },
+  {
+    href: "/settings",
+    label: "Settings",
+    icon: Settings,
+    iconClass: "text-stone-500",
+    active: "bg-stone-100 text-stone-800",
+    activeText: "text-stone-700",
   },
 ];
 
@@ -157,7 +166,7 @@ export function AppShell({
         </div>
       </main>
 
-      <nav className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-4 border-t border-stone-200/80 bg-white/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 border-t border-stone-200/80 bg-white/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden">
         {NAV.map(({ href, label, icon: Icon, iconClass, activeText }) => (
           <Link
             key={href}

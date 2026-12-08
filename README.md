@@ -44,6 +44,9 @@ so Next is configured to externalize it.
 - **AI generation** — paste a page of notes/vocabulary or describe a topic, get a
   preview of suggested cards, edit or delete any, then save to a new or existing
   deck.
+- **Canvas import** — connect a Canvas account in Settings and pull in active
+  courses and their published assignments, with due dates and submitted work.
+  Re-importing updates the same items instead of duplicating them.
 - **Quiz attempts** and **card reviews** recorded for future spaced repetition.
 
 ## AI setup
@@ -83,12 +86,33 @@ a provider. Notes are sent to that provider at generation time; generated cards
 are not saved until the student clicks save, and every card can be edited or
 removed first. Input is capped at 20,000 characters and 20 cards per request.
 
+## Canvas setup
+
+Open **Settings → Connect Canvas**, enter your school's Canvas address (for
+example `https://school.instructure.com`), and paste a personal access token.
+Create one in Canvas under **Account → Settings → New Access Token**; Canvas only
+shows it once.
+
+- Import is **one-way and read-only**: Canvas courses and assignments come into
+  StudyStreak, and nothing is ever written back to Canvas.
+- Only active courses and published assignments are imported. Submitted
+  assignments arrive marked complete; a locally completed assignment is never
+  un-completed by a re-import.
+- Items are matched by Canvas ID, so **Import now** updates existing rows. If you
+  disconnect Canvas, imported courses and assignments stay in StudyStreak.
+- Tokens are encrypted at rest with AES-256-GCM. Set `CANVAS_TOKEN_SECRET` to a
+  separate random value in production; otherwise `BETTER_AUTH_SECRET` is used.
+
 ## Data model
 
 `lib/db/auth-schema.ts` holds the Better Auth tables. `lib/db/schema.ts` adds
-`courses`, `assignments`, `decks`, `cards`, `card_reviews`, `study_days`, and
-`quiz_attempts`. All app tables cascade from `user`, and `courseId` foreign keys
-use `set null` so deleting a course never deletes student work.
+`canvas_accounts`, `courses`, `assignments`, `decks`, `cards`, `card_reviews`,
+`study_days`, and `quiz_attempts`. Canvas-sourced rows keep their Canvas IDs for
+deduplication (`courses.canvas_course_id`, `assignments.canvas_assignment_id`)
+and links (`assignments.canvas_url`). Imported courses also get a Canvas ID so
+they can be re-imported in place. All app tables cascade from `user`, and
+`courseId` foreign keys use `set null` so deleting a course never deletes student
+work.
 
 Streak days are stored as `YYYY-MM-DD` in the server's local timezone. For a
 multi-timezone deployment, add a timezone column to `user` and compute the day
@@ -103,10 +127,15 @@ npm run test:e2e       # full browser flow: signup → course → assignment →
 npm run test:ai        # AI generation flow against a local mock provider (no API key needed)
 npm run test:ai:live   # one real generation against the configured provider (spends a few tokens)
 npm run test:resume    # exit a study session mid-deck and confirm it resumes
+npm run test:canvas    # connect, import, re-import, and disconnect against mock Canvas
 ```
 
 `test:e2e` expects `npm run dev` to be running and uses the installed Google
 Chrome (`executablePath` at the top of `scripts/e2e.mjs`).
+
+`test:canvas` starts its own mock Canvas server on `:4445`; it only needs the dev
+server. To use the mock manually, run `npm run mock:canvas` and connect with
+`http://localhost:4445` and token `mock-token`.
 
 To run the AI flow test without spending credits, start the mock provider and a
 dev server pointed at it, then run `test:ai`:
@@ -120,7 +149,7 @@ npm run test:ai
 ## Roadmap
 
 - SM-2 style scheduling using `card_reviews` (data already collected)
-- Canvas/LMS import; `courseId` foreign keys are ready for it
+- Richer Canvas sync: grades, submission comments, and assignment descriptions
 - Reminders for due-today assignments
 - Shared decks between classmates
 - Edit flows (V1 supports create/delete and completing assignments)

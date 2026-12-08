@@ -14,7 +14,9 @@
     "test:ai:live": "node scripts/ai-live.mjs",
     "test:json": "node --experimental-strip-types scripts/json-repair-check.ts",
     "test:resume": "node scripts/resume-check.mjs",
-    "mock:ai": "node scripts/mock-ai-server.mjs"
+    "test:canvas": "node scripts/canvas-e2e.mjs",
+    "mock:ai": "node scripts/mock-ai-server.mjs",
+    "mock:canvas": "node scripts/mock-canvas-server.mjs"
   },
   "dependencies": {
     "better-auth": "^1.7.29",

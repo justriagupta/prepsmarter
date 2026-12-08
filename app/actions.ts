@@ -3,9 +3,13 @@
 import { and, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { AiError, generateFlashcards, type GeneratedCard, type GenerationMode, type GenerationResult } from "@/lib/ai";
+import { decryptToken, encryptToken } from "@/lib/canvas-crypto";
+import { CanvasError } from "@/lib/canvas-error";
+import { importCanvasData, normalizeCanvasBaseUrl, verifyCanvasToken } from "@/lib/canvas";
 import { db } from "@/lib/db";
 import {
   assignments,
+  canvasAccounts,
   cardReviews,
   cards,
   courses,
@@ -318,4 +322,93 @@ export async function saveGeneratedDeck(input: {
   revalidatePath("/courses");
 
   return { ok: true, deckId };
+}
+
+export type CanvasActionResult =
+  | { ok: true; message: string }
+  | { ok: false; error: string };
+
+function canvasErrorResult(error: unknown): CanvasActionResult {
+  if (error instanceof CanvasError) return { ok: false, error: error.message };
+  console.error("Canvas request failed", error);
+  return { ok: false, error: "Couldn't talk to Canvas right now. Try again in a moment." };
+}
+
+export async function connectCanvasAction(input: {
+  baseUrl: string;
+  token: string;
+}): Promise<CanvasActionResult> {
+  const user = await requireUser();
+  const token = input.token.trim();
+  if (!token) return { ok: false, error: "Paste a Canvas access token first." };
+
+  try {
+    const baseUrl = normalizeCanvasBaseUrl(input.baseUrl);
+    const profile = await verifyCanvasToken(baseUrl, token);
+    const tokenCiphertext = encryptToken(token);
+
+    await db
+      .insert(canvasAccounts)
+      .values({ userId: user.id, baseUrl, tokenCiphertext })
+      .onConflictDoUpdate({
+        target: canvasAccounts.userId,
+        set: { baseUrl, tokenCiphertext, lastImportedAt: null },
+      });
+
+    revalidatePath("/settings");
+    return { ok: true, message: `Connected to ${profile.name}.` };
+  } catch (error) {
+    return canvasErrorResult(error);
+  }
+}
+
+export async function importCanvasAction(): Promise<CanvasActionResult> {
+  const user = await requireUser();
+
+  const [account] = await db
+    .select({ baseUrl: canvasAccounts.baseUrl, tokenCiphertext: canvasAccounts.tokenCiphertext })
+    .from(canvasAccounts)
+    .where(eq(canvasAccounts.userId, user.id))
+    .limit(1);
+
+  if (!account) return { ok: false, error: "Connect Canvas in Settings first." };
+
+  try {
+    const summary = await importCanvasData({
+      userId: user.id,
+      baseUrl: account.baseUrl,
+      token: decryptToken(account.tokenCiphertext),
+    });
+
+    await db
+      .update(canvasAccounts)
+      .set({ lastImportedAt: new Date() })
+      .where(eq(canvasAccounts.userId, user.id));
+
+    revalidatePath("/settings");
+    revalidatePath("/assignments");
+    revalidatePath("/courses");
+    revalidatePath("/dashboard");
+
+    return {
+      ok: true,
+      message: `Synced ${summary.courses} course${summary.courses === 1 ? "" : "s"} and ${
+        summary.assignments
+      } assignment${summary.assignments === 1 ? "" : "s"}.`,
+    };
+  } catch (error) {
+    return canvasErrorResult(error);
+  }
+}
+
+export async function disconnectCanvasAction(): Promise<CanvasActionResult> {
+  const user = await requireUser();
+
+  await db.delete(canvasAccounts).where(eq(canvasAccounts.userId, user.id));
+  revalidatePath("/settings");
+
+  return {
+    ok: true,
+    message: "Canvas disconnected. Your imported courses and assignments are still here.",
+  };
 }
