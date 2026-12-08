@@ -13,7 +13,14 @@ export default async function SettingsPage() {
 
   const [[account], [courseCount], [assignmentCount]] = await Promise.all([
     db
-      .select({ baseUrl: canvasAccounts.baseUrl, lastImportedAt: canvasAccounts.lastImportedAt })
+      .select({
+        baseUrl: canvasAccounts.baseUrl,
+        lastImportedAt: canvasAccounts.lastImportedAt,
+        tokenExpiresAt: canvasAccounts.tokenExpiresAt,
+        upcomingDays: canvasAccounts.upcomingDays,
+        includeCompleted: canvasAccounts.includeCompleted,
+        includeNoDueDate: canvasAccounts.includeNoDueDate,
+      })
       .from(canvasAccounts)
       .where(eq(canvasAccounts.userId, user.id))
       .limit(1),
@@ -29,6 +36,9 @@ export default async function SettingsPage() {
 
   const lastImportedLabel = account?.lastImportedAt
     ? format(account.lastImportedAt, "MMM d, yyyy 'at' h:mm a")
+    : null;
+  const tokenExpiresLabel = account?.tokenExpiresAt
+    ? format(account.tokenExpiresAt, "MMM d, yyyy")
     : null;
 
   return (
@@ -46,6 +56,12 @@ export default async function SettingsPage() {
             connected={Boolean(account)}
             baseUrl={account?.baseUrl ?? null}
             lastImportedLabel={lastImportedLabel}
+            tokenExpiresLabel={tokenExpiresLabel}
+            filters={{
+              upcomingDays: account?.upcomingDays ?? 30,
+              includeCompleted: account?.includeCompleted ?? false,
+              includeNoDueDate: account?.includeNoDueDate ?? false,
+            }}
             courseCount={Number(courseCount?.value ?? 0)}
             assignmentCount={Number(assignmentCount?.value ?? 0)}
           />
@@ -60,7 +76,7 @@ export default async function SettingsPage() {
             <ul className="mt-3 space-y-2 text-sm text-stone-600">
               <li>Active Canvas courses become courses here.</li>
               <li>Published assignments arrive with their due dates.</li>
-              <li>Submitted work is marked complete automatically.</li>
+              <li>Completed and old work stays in Canvas unless you ask for it.</li>
             </ul>
           </section>
 

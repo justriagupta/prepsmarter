@@ -32,6 +32,18 @@ const browser = await chromium.launch({
 const page = await browser.newPage({ viewport: { width: 1280, height: 1000 } });
 page.setDefaultTimeout(30000);
 
+async function importWithFilters({ days, noDueDate, completed }) {
+  await page.goto(`${BASE}/settings`);
+  await page.getByLabel("Upcoming window").selectOption(String(days));
+  const noDue = page.getByLabel("Assignments with no due date");
+  if (noDueDate) await noDue.check();
+  else await noDue.uncheck();
+  const completedBox = page.getByLabel("Include completed assignments");
+  if (completed) await completedBox.check();
+  else await completedBox.uncheck();
+  await page.getByRole("button", { name: "Import now" }).click();
+}
+
 try {
   console.log("Sign up");
   await page.goto(`${BASE}/signup`);
@@ -50,41 +62,67 @@ try {
 
   await page.getByText(/Connected to Mock Student/).waitFor();
   await page.getByText("Canvas connected").waitFor();
-  ok(true, "token verified and saved");
-
-  console.log("Import courses and assignments");
-  await page.getByRole("button", { name: "Import now" }).click();
-  await page.getByText(/Synced 2 courses and 3 assignments/).waitFor();
-  ok(true, "import reports 2 courses and 3 assignments");
+  ok(await page.getByText(/Token expires/).isVisible(), "token expiry is shown");
   await page.screenshot({ path: ".screenshots/canvas-settings.png", fullPage: true });
 
-  console.log("Assignments page");
+  console.log("Default import keeps only actionable work");
+  await page.getByRole("button", { name: "Import now" }).click();
+  await page.getByText(/Synced 2 courses and 1 assignment\./).waitFor();
+  ok(true, "imported only the open upcoming assignment");
+
   await page.goto(`${BASE}/assignments`);
   await page.getByText("Lab report: osmosis").waitFor();
-  ok(await page.getByText("Cell quiz").isVisible(), "submitted Canvas work is imported");
-  ok(await page.getByText("Read chapter 5").isVisible(), "assignment without a due date is imported");
-  ok((await page.getByText("Hidden draft assignment").count()) === 0, "unpublished assignment is skipped");
+  ok((await page.getByText("Cell quiz").count()) === 0, "completed work is hidden by default");
+  ok((await page.getByText("Unit 9 final project").count()) === 0, "far-future work is skipped");
+  ok((await page.getByText("Old missing worksheet").count()) === 0, "stale missing work is skipped");
+  ok((await page.getByText("Old completed essay").count()) === 0, "old completions are skipped");
+  ok((await page.getByText("Read chapter 5").count()) === 0, "no-due-date work is skipped by default");
   ok(
-    (await page.locator(`a[href^="${CANVAS_URL}/courses/"]`).count()) >= 3,
-    "assignment titles link back to Canvas",
+    (await page.getByText("Hidden draft assignment").count()) === 0,
+    "unpublished work is skipped",
+  );
+  ok(
+    (await page.locator(`a[href^="${CANVAS_URL}/courses/"]`).count()) >= 1,
+    "kept assignments link back to Canvas",
   );
   await page.screenshot({ path: ".screenshots/canvas-assignments.png", fullPage: true });
 
-  console.log("Courses page");
-  await page.goto(`${BASE}/courses`);
-  await page.getByText("Biology 101").waitFor();
-  ok(await page.getByText("World History").isVisible(), "both courses imported once through pagination");
+  console.log("Wider filters bring in more work");
+  await importWithFilters({ days: 120, noDueDate: true, completed: true });
+  await page.getByText(/Synced 2 courses and 4 assignments\./).waitFor();
+  await page.goto(`${BASE}/assignments`);
+  await page.getByText("Unit 9 final project").waitFor();
+  ok(await page.getByText("Cell quiz").isVisible(), "completed work is included when asked");
+  ok(await page.getByText("Read chapter 5").isVisible(), "no-due-date work is included when asked");
+  ok(
+    (await page.getByText("Old missing worksheet").count()) === 0,
+    "past-due work beyond the grace window still stays out",
+  );
 
-  console.log("Re-import must update, not duplicate");
+  console.log("Narrowing filters cleans up old imports");
+  await importWithFilters({ days: 30, noDueDate: false, completed: false });
+  await page.getByText(/Synced 2 courses and 1 assignment\. Removed 3 old Canvas items\./).waitFor();
+  await page.goto(`${BASE}/assignments`);
+  await page.getByText("Lab report: osmosis").waitFor();
+  ok((await page.getByText("Unit 9 final project").count()) === 0, "removed far-future item");
+  ok((await page.getByText("Read chapter 5").count()) === 0, "removed no-due-date item");
+  ok((await page.getByText("Cell quiz").count()) === 0, "removed completed item");
+
+  console.log("Re-import updates instead of duplicating");
   await page.goto(`${BASE}/settings`);
   await page.getByRole("button", { name: "Import now" }).click();
-  await page.getByText(/Synced 2 courses and 3 assignments/).waitFor();
+  await page.getByText(/Synced 2 courses and 1 assignment\./).waitFor();
   await page.goto(`${BASE}/assignments`);
   await page.getByText("Lab report: osmosis").waitFor();
   ok(
     (await page.getByText("Lab report: osmosis").count()) === 1,
     "second import updates the existing assignment",
   );
+
+  console.log("Courses page");
+  await page.goto(`${BASE}/courses`);
+  await page.getByText("Biology 101").waitFor();
+  ok(await page.getByText("World History").isVisible(), "both courses imported once through pagination");
 
   console.log("Disconnect");
   await page.goto(`${BASE}/settings`);

@@ -21,7 +21,12 @@ export const canvasAccounts = sqliteTable("canvas_accounts", {
     .references(() => user.id, { onDelete: "cascade" }),
   baseUrl: text("base_url").notNull(),
   tokenCiphertext: text("token_ciphertext").notNull(),
+  tokenExpiresAt: integer("token_expires_at", { mode: "timestamp_ms" }),
+  tokenScopes: text("token_scopes"), // JSON array when Canvas shares it
   lastImportedAt: integer("last_imported_at", { mode: "timestamp_ms" }),
+  upcomingDays: integer("upcoming_days").notNull().default(30),
+  includeCompleted: integer("include_completed", { mode: "boolean" }).notNull().default(false),
+  includeNoDueDate: integer("include_no_due_date", { mode: "boolean" }).notNull().default(false),
   createdAt: createdAt(),
 });
 

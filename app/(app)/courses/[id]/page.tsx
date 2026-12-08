@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { and, asc, count, eq, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, isNotNull, isNull } from "drizzle-orm";
 import { ArrowLeft, Trash2 } from "lucide-react";
 import { deleteCourse } from "@/app/actions";
 import { AssignmentForm } from "@/components/assignment-form";
@@ -24,24 +24,53 @@ export default async function CoursePage({ params }: { params: Promise<{ id: str
 
   if (!course) notFound();
 
-  const [courseAssignments, deckRows, courseRows] = await Promise.all([
-    db
-      .select()
-      .from(assignments)
-      .where(and(eq(assignments.courseId, course.id), eq(assignments.userId, user.id)))
-      .orderBy(sql`${assignments.completedAt} is not null`, asc(assignments.dueAt)),
-    db
-      .select({ deck: decks, cardCount: count(cards.id) })
-      .from(decks)
-      .leftJoin(cards, eq(cards.deckId, decks.id))
-      .where(and(eq(decks.courseId, course.id), eq(decks.userId, user.id)))
-      .groupBy(decks.id)
-      .orderBy(asc(decks.createdAt)),
-    db.select().from(courses).where(eq(courses.userId, user.id)),
-  ]);
+  const [openAssignments, recentCompleted, completedCountRow, deckRows, courseRows] =
+    await Promise.all([
+      db
+        .select()
+        .from(assignments)
+        .where(
+          and(
+            eq(assignments.courseId, course.id),
+            eq(assignments.userId, user.id),
+            isNull(assignments.completedAt),
+          ),
+        )
+        .orderBy(asc(assignments.dueAt)),
+      db
+        .select()
+        .from(assignments)
+        .where(
+          and(
+            eq(assignments.courseId, course.id),
+            eq(assignments.userId, user.id),
+            isNotNull(assignments.completedAt),
+          ),
+        )
+        .orderBy(desc(assignments.completedAt))
+        .limit(5),
+      db
+        .select({ value: count() })
+        .from(assignments)
+        .where(
+          and(
+            eq(assignments.courseId, course.id),
+            eq(assignments.userId, user.id),
+            isNotNull(assignments.completedAt),
+          ),
+        ),
+      db
+        .select({ deck: decks, cardCount: count(cards.id) })
+        .from(decks)
+        .leftJoin(cards, eq(cards.deckId, decks.id))
+        .where(and(eq(decks.courseId, course.id), eq(decks.userId, user.id)))
+        .groupBy(decks.id)
+        .orderBy(asc(decks.createdAt)),
+      db.select().from(courses).where(eq(courses.userId, user.id)),
+    ]);
 
-  const open = courseAssignments.filter((assignment) => assignment.completedAt === null);
-  const completed = courseAssignments.filter((assignment) => assignment.completedAt !== null);
+  const open = openAssignments;
+  const completedCount = Number(completedCountRow[0]?.value ?? 0);
   const c = courseColor(course.color);
 
   return (
@@ -73,7 +102,7 @@ export default async function CoursePage({ params }: { params: Promise<{ id: str
             </form>
           </div>
           <p className="mt-1 text-sm text-stone-600">
-            {open.length} open · {completed.length} completed · {deckRows.length} deck
+            {open.length} open · {completedCount} completed · {deckRows.length} deck
             {deckRows.length === 1 ? "" : "s"}
           </p>
         </div>
@@ -118,12 +147,22 @@ export default async function CoursePage({ params }: { params: Promise<{ id: str
         </section>
       </div>
 
-      {completed.length > 0 && (
+      {completedCount > 0 && (
         <section className="rounded-2xl border border-stone-200 bg-white p-5">
-          <h2 className="text-sm font-semibold text-stone-500">Completed</h2>
-          <div className="mt-1.5 opacity-80">
-            <AssignmentList items={completed} courses={courseRows} showDelete={false} />
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 className="text-sm font-semibold text-stone-500">Recently completed</h2>
+            <span className="text-xs text-stone-400">
+              Latest {recentCompleted.length} of {completedCount}
+            </span>
           </div>
+          <div className="mt-1.5 opacity-80">
+            <AssignmentList items={recentCompleted} courses={courseRows} showDelete={false} />
+          </div>
+          {completedCount > recentCompleted.length && (
+            <p className="mt-2 text-xs text-stone-400">
+              Older completed work is kept by the course, not shown here.
+            </p>
+          )}
         </section>
       )}
     </div>

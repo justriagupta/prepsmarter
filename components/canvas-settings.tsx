@@ -10,17 +10,20 @@ import {
   Loader2,
   RefreshCw,
   ShieldCheck,
+  Trash2,
   Unplug,
 } from "lucide-react";
 import {
+  cleanupCanvasAction,
   connectCanvasAction,
   disconnectCanvasAction,
   importCanvasAction,
   type CanvasActionResult,
 } from "@/app/actions";
+import { UPCOMING_DAY_OPTIONS, type CanvasFilters } from "@/lib/canvas-shared";
 import { buttonStyles } from "@/lib/ui";
 
-type Busy = "connect" | "import" | "disconnect" | null;
+type Busy = "connect" | "import" | "disconnect" | "cleanup" | null;
 type Feedback = { kind: "ok" | "error"; text: string } | null;
 
 function FeedbackNote({ feedback }: { feedback: Feedback }) {
@@ -47,12 +50,16 @@ export function CanvasSettings({
   connected,
   baseUrl,
   lastImportedLabel,
+  tokenExpiresLabel,
+  filters,
   courseCount,
   assignmentCount,
 }: {
   connected: boolean;
   baseUrl: string | null;
   lastImportedLabel: string | null;
+  tokenExpiresLabel: string | null;
+  filters: CanvasFilters;
   courseCount: number;
   assignmentCount: number;
 }) {
@@ -61,6 +68,9 @@ export function CanvasSettings({
   const [token, setToken] = useState("");
   const [busy, setBusy] = useState<Busy>(null);
   const [feedback, setFeedback] = useState<Feedback>(null);
+  const [upcomingDays, setUpcomingDays] = useState(filters.upcomingDays);
+  const [includeCompleted, setIncludeCompleted] = useState(filters.includeCompleted);
+  const [includeNoDueDate, setIncludeNoDueDate] = useState(filters.includeNoDueDate);
 
   async function run(kind: Exclude<Busy, null>, action: () => Promise<CanvasActionResult>) {
     setBusy(kind);
@@ -102,6 +112,53 @@ export function CanvasSettings({
                 {baseUrl.replace(/^https?:\/\//, "")}
                 <ExternalLink className="size-3.5 text-stone-400" />
               </a>
+              {tokenExpiresLabel && (
+                <p className="mt-1 text-xs text-stone-500">
+                  Token expires {tokenExpiresLabel}. Importing near expiry renews it automatically.
+                </p>
+              )}
+              <details className="mt-2">
+                <summary className="cursor-pointer text-xs font-medium text-stone-500 hover:text-stone-800">
+                  Replace access token
+                </summary>
+                <form
+                  className="mt-2 flex flex-col gap-2 sm:flex-row"
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    if (busy === null && token.trim()) {
+                      void run("connect", () => connectCanvasAction({ baseUrl, token }));
+                    }
+                  }}
+                >
+                  <input
+                    type="password"
+                    required
+                    value={token}
+                    onChange={(event) => setToken(event.target.value)}
+                    placeholder="Paste a new token"
+                    autoComplete="off"
+                    spellCheck={false}
+                    disabled={busy !== null}
+                    className="h-9 flex-1 rounded-lg border border-stone-300 bg-white px-3 text-sm font-normal text-stone-800 outline-none placeholder:text-stone-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 disabled:bg-stone-50"
+                  />
+                  <button
+                    type="submit"
+                    disabled={busy !== null || !token.trim()}
+                    className={buttonStyles({
+                      variant: "secondary",
+                      size: "sm",
+                      className: "disabled:cursor-not-allowed disabled:opacity-60",
+                    })}
+                  >
+                    {busy === "connect" ? (
+                      <Loader2 className="size-3.5 animate-spin" />
+                    ) : (
+                      <ShieldCheck className="size-3.5" />
+                    )}
+                    Save token
+                  </button>
+                </form>
+              </details>
             </div>
 
             <button
@@ -154,11 +211,63 @@ export function CanvasSettings({
             </div>
           </dl>
 
-          <div className="mt-5 flex flex-wrap items-center gap-2">
+          <div className="mt-4 rounded-xl border border-stone-200 bg-white/70 p-3">
+            <p className="text-xs font-semibold text-stone-700">What to import</p>
+            <div className="mt-2 grid gap-2 sm:grid-cols-2">
+              <label className="flex flex-col gap-1 text-xs font-medium text-stone-600">
+                Upcoming window
+                <select
+                  value={upcomingDays}
+                  onChange={(event) => setUpcomingDays(Number(event.target.value))}
+                  disabled={busy !== null}
+                  className="h-9 rounded-lg border border-stone-300 bg-white px-2.5 text-sm font-normal text-stone-700 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 disabled:bg-stone-50"
+                >
+                  {UPCOMING_DAY_OPTIONS.map((days) => (
+                    <option key={days} value={days}>
+                      {days === 14 ? "Next 2 weeks" : `Next ${days} days`}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <div className="flex flex-col justify-center gap-1.5">
+                <label className="flex items-center gap-2 text-xs font-medium text-stone-600">
+                  <input
+                    type="checkbox"
+                    checked={includeCompleted}
+                    onChange={(event) => setIncludeCompleted(event.target.checked)}
+                    disabled={busy !== null}
+                    className="size-3.5 accent-indigo-600"
+                  />
+                  Include completed assignments
+                </label>
+                <label className="flex items-center gap-2 text-xs font-medium text-stone-600">
+                  <input
+                    type="checkbox"
+                    checked={includeNoDueDate}
+                    onChange={(event) => setIncludeNoDueDate(event.target.checked)}
+                    disabled={busy !== null}
+                    className="size-3.5 accent-indigo-600"
+                  />
+                  Assignments with no due date
+                </label>
+              </div>
+            </div>
+            <p className="mt-2 text-xs text-stone-500">
+              Completed work and past-due work older than 7 days stay in Canvas. Importing also
+              removes Canvas items that no longer match these filters.
+            </p>
+          </div>
+
+          <div className="mt-4 flex flex-wrap items-center gap-2">
             <button
               type="button"
               disabled={busy !== null}
-              onClick={() => void run("import", importCanvasAction)}
+              onClick={() =>
+                void run("import", () =>
+                  importCanvasAction({ upcomingDays, includeCompleted, includeNoDueDate }),
+                )
+              }
               className={buttonStyles({
                 size: "sm",
                 className: "disabled:cursor-not-allowed disabled:opacity-60",
@@ -249,6 +358,44 @@ export function CanvasSettings({
               </button>
             </div>
           </form>
+        </section>
+      )}
+
+      {assignmentCount > 0 && (
+        <section className="rounded-2xl border border-stone-200 bg-white p-5">
+          <div className="flex items-start gap-2">
+            <span className="grid size-9 place-items-center rounded-xl bg-stone-100 text-stone-500">
+              <Trash2 className="size-4.5" />
+            </span>
+            <div>
+              <h2 className="text-sm font-semibold">Clean up imported Canvas items</h2>
+              <p className="mt-1 text-xs text-stone-500">
+                Remove Canvas assignments that don&apos;t match the filters above. Manual
+                assignments are never touched.
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            disabled={busy !== null}
+            onClick={() =>
+              void run("cleanup", () =>
+                cleanupCanvasAction({ upcomingDays, includeCompleted, includeNoDueDate }),
+              )
+            }
+            className={buttonStyles({
+              variant: "secondary",
+              size: "sm",
+              className: "mt-3 disabled:cursor-not-allowed disabled:opacity-60",
+            })}
+          >
+            {busy === "cleanup" ? (
+              <Loader2 className="size-3.5 animate-spin" />
+            ) : (
+              <Trash2 className="size-3.5" />
+            )}
+            {busy === "cleanup" ? "Cleaning up…" : "Clean up old items"}
+          </button>
         </section>
       )}
 

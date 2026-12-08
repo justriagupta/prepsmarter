@@ -95,11 +95,18 @@ shows it once.
 
 - Import is **one-way and read-only**: Canvas courses and assignments come into
   StudyStreak, and nothing is ever written back to Canvas.
-- Only active courses and published assignments are imported. Submitted
-  assignments arrive marked complete; a locally completed assignment is never
-  un-completed by a re-import.
-- Items are matched by Canvas ID, so **Import now** updates existing rows. If you
-  disconnect Canvas, imported courses and assignments stay in StudyStreak.
+- Only **actionable work** is kept by default: open assignments due in the next
+  30 days or within the last 7 days. Completed assignments, stale missing work,
+  and no-due-date items stay in Canvas. Settings can widen the upcoming window
+  or include completed and no-due-date items.
+- **Import now re-syncs** the filtered set: it updates by Canvas ID and removes
+  Canvas items that no longer match the filters. Manual assignments are never
+  touched. **Clean up old items** applies the same filters without contacting
+  Canvas, which is handy after changing settings or disconnecting.
+- Canvas tokens can be capped at 30 days. When one is within 3 days of expiry,
+  the next import asks Canvas for a replacement token with the same scopes and
+  stores it encrypted. If the school blocks token creation, StudyStreak says so
+  and you can paste a new token.
 - Tokens are encrypted at rest with AES-256-GCM. Set `CANVAS_TOKEN_SECRET` to a
   separate random value in production; otherwise `BETTER_AUTH_SECRET` is used.
 

@@ -5,7 +5,15 @@ import { revalidatePath } from "next/cache";
 import { AiError, generateFlashcards, type GeneratedCard, type GenerationMode, type GenerationResult } from "@/lib/ai";
 import { decryptToken, encryptToken } from "@/lib/canvas-crypto";
 import { CanvasError } from "@/lib/canvas-error";
-import { importCanvasData, normalizeCanvasBaseUrl, verifyCanvasToken } from "@/lib/canvas";
+import {
+  cleanupCanvasAssignments,
+  getCanvasTokenInfo,
+  importCanvasData,
+  normalizeCanvasBaseUrl,
+  refreshCanvasToken,
+  verifyCanvasToken,
+} from "@/lib/canvas";
+import { sanitizeCanvasFilters, type CanvasFilters } from "@/lib/canvas-shared";
 import { db } from "@/lib/db";
 import {
   assignments,
@@ -345,14 +353,27 @@ export async function connectCanvasAction(input: {
   try {
     const baseUrl = normalizeCanvasBaseUrl(input.baseUrl);
     const profile = await verifyCanvasToken(baseUrl, token);
+    const tokenInfo = await getCanvasTokenInfo(baseUrl, token);
     const tokenCiphertext = encryptToken(token);
 
     await db
       .insert(canvasAccounts)
-      .values({ userId: user.id, baseUrl, tokenCiphertext })
+      .values({
+        userId: user.id,
+        baseUrl,
+        tokenCiphertext,
+        tokenExpiresAt: tokenInfo.expiresAt,
+        tokenScopes: tokenInfo.scopes ? JSON.stringify(tokenInfo.scopes) : null,
+      })
       .onConflictDoUpdate({
         target: canvasAccounts.userId,
-        set: { baseUrl, tokenCiphertext, lastImportedAt: null },
+        set: {
+          baseUrl,
+          tokenCiphertext,
+          tokenExpiresAt: tokenInfo.expiresAt,
+          tokenScopes: tokenInfo.scopes ? JSON.stringify(tokenInfo.scopes) : null,
+          lastImportedAt: null,
+        },
       });
 
     revalidatePath("/settings");
@@ -362,22 +383,62 @@ export async function connectCanvasAction(input: {
   }
 }
 
-export async function importCanvasAction(): Promise<CanvasActionResult> {
+export async function importCanvasAction(
+  input?: Partial<CanvasFilters>,
+): Promise<CanvasActionResult> {
   const user = await requireUser();
+  const filters = sanitizeCanvasFilters(input);
 
   const [account] = await db
-    .select({ baseUrl: canvasAccounts.baseUrl, tokenCiphertext: canvasAccounts.tokenCiphertext })
+    .select({
+      baseUrl: canvasAccounts.baseUrl,
+      tokenCiphertext: canvasAccounts.tokenCiphertext,
+    })
     .from(canvasAccounts)
     .where(eq(canvasAccounts.userId, user.id))
     .limit(1);
 
   if (!account) return { ok: false, error: "Connect Canvas in Settings first." };
 
+  await db
+    .update(canvasAccounts)
+    .set(filters)
+    .where(eq(canvasAccounts.userId, user.id));
+
+  let token = decryptToken(account.tokenCiphertext);
+  let warning: string | null = null;
+
+  try {
+    const refreshed = await refreshCanvasToken({ baseUrl: account.baseUrl, token });
+    warning = refreshed.warning ?? null;
+
+    if (refreshed.rotated) {
+      token = refreshed.token;
+      await db
+        .update(canvasAccounts)
+        .set({
+          tokenCiphertext: encryptToken(refreshed.token),
+          tokenExpiresAt: refreshed.expiresAt,
+          tokenScopes: refreshed.scopes ? JSON.stringify(refreshed.scopes) : null,
+        })
+        .where(eq(canvasAccounts.userId, user.id));
+    } else if (refreshed.expiresAt) {
+      await db
+        .update(canvasAccounts)
+        .set({ tokenExpiresAt: refreshed.expiresAt })
+        .where(eq(canvasAccounts.userId, user.id));
+    }
+  } catch (error) {
+    if (error instanceof CanvasError) return { ok: false, error: error.message };
+    console.error("Canvas token refresh failed", error);
+  }
+
   try {
     const summary = await importCanvasData({
       userId: user.id,
       baseUrl: account.baseUrl,
-      token: decryptToken(account.tokenCiphertext),
+      token,
+      filters,
     });
 
     await db
@@ -390,11 +451,48 @@ export async function importCanvasAction(): Promise<CanvasActionResult> {
     revalidatePath("/courses");
     revalidatePath("/dashboard");
 
+    const removed =
+      summary.removed > 0
+        ? ` Removed ${summary.removed} old Canvas item${summary.removed === 1 ? "" : "s"}.`
+        : "";
+    const warningText = warning ? ` ${warning}` : "";
+
     return {
       ok: true,
       message: `Synced ${summary.courses} course${summary.courses === 1 ? "" : "s"} and ${
         summary.assignments
-      } assignment${summary.assignments === 1 ? "" : "s"}.`,
+      } assignment${summary.assignments === 1 ? "" : "s"}.${removed}${warningText}`,
+    };
+  } catch (error) {
+    return canvasErrorResult(error);
+  }
+}
+
+export async function cleanupCanvasAction(
+  input?: Partial<CanvasFilters>,
+): Promise<CanvasActionResult> {
+  const user = await requireUser();
+  const filters = sanitizeCanvasFilters(input);
+
+  try {
+    const removed = await cleanupCanvasAssignments({ userId: user.id, filters });
+
+    await db
+      .update(canvasAccounts)
+      .set(filters)
+      .where(eq(canvasAccounts.userId, user.id));
+
+    revalidatePath("/settings");
+    revalidatePath("/assignments");
+    revalidatePath("/courses");
+    revalidatePath("/dashboard");
+
+    return {
+      ok: true,
+      message:
+        removed === 0
+          ? "Everything already matches these filters."
+          : `Removed ${removed} old Canvas item${removed === 1 ? "" : "s"}.`,
     };
   } catch (error) {
     return canvasErrorResult(error);

@@ -1,11 +1,19 @@
-import { sql } from "drizzle-orm";
+import { and, eq, inArray, isNotNull, sql } from "drizzle-orm";
 import { db } from "./db";
 import { assignments, courses } from "./db/schema";
 import { CanvasError } from "./canvas-error";
+import { DEFAULT_CANVAS_FILTERS, type CanvasFilters } from "./canvas-shared";
 
 const PAGE_LIMIT = 100;
 const MAX_PAGES = 30;
 const REQUEST_TIMEOUT_MS = 25_000;
+
+const DAY_MS = 86_400_000;
+/** Keep assignments due up to a week ago so a missed task doesn't vanish. */
+const PAST_DUE_GRACE_MS = 7 * DAY_MS;
+/** Renew when the personal access token has three days left. */
+const ROTATE_WINDOW_MS = 3 * DAY_MS;
+const ROTATION_LIFETIME_MS = 30 * DAY_MS;
 
 type CanvasCourse = {
   id?: number;
@@ -26,7 +34,17 @@ type CanvasAssignment = {
 
 type AssignmentInsert = typeof assignments.$inferInsert;
 
-export type CanvasImportSummary = { courses: number; assignments: number };
+export type CanvasImportSummary = { courses: number; assignments: number; removed: number };
+
+export type CanvasTokenInfo = { expiresAt: Date | null; scopes: string[] | null };
+
+export type CanvasTokenRefresh = {
+  token: string;
+  expiresAt: Date | null;
+  scopes: string[] | null;
+  rotated: boolean;
+  warning?: string;
+};
 
 /** Accept "school.instructure.com", a full URL, or a pasted Canvas page URL. */
 export function normalizeCanvasBaseUrl(raw: string): string {
@@ -77,13 +95,20 @@ function httpError(status: number): CanvasError {
   return new CanvasError(`Canvas returned an error (HTTP ${status}).`, status);
 }
 
-async function canvasFetch(url: string, token: string): Promise<Response> {
+async function canvasFetch(
+  url: string,
+  token: string,
+  init: { method?: string; body?: string } = {},
+): Promise<Response> {
   try {
     return await fetch(url, {
+      method: init.method ?? "GET",
       headers: {
         Authorization: `Bearer ${token}`,
         Accept: "application/json",
+        ...(init.body ? { "Content-Type": "application/json" } : {}),
       },
+      body: init.body,
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
       cache: "no-store",
     });
@@ -94,6 +119,15 @@ async function canvasFetch(url: string, token: string): Promise<Response> {
 
 async function canvasGet<T>(url: string, token: string): Promise<T> {
   const response = await canvasFetch(url, token);
+  if (!response.ok) throw httpError(response.status);
+  return (await response.json()) as T;
+}
+
+async function canvasPost<T>(url: string, token: string, body: unknown): Promise<T> {
+  const response = await canvasFetch(url, token, {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
   if (!response.ok) throw httpError(response.status);
   return (await response.json()) as T;
 }
@@ -133,6 +167,141 @@ export async function verifyCanvasToken(
   return { name: profile.name?.trim() || "your Canvas account" };
 }
 
+type CanvasTokenMetadata = {
+  expires_at?: string | null;
+  scopes?: unknown;
+  workflow_state?: string;
+  token?: string | null;
+  visible_token?: string | null;
+};
+
+/**
+ * Canvas token hints are the first five characters. This endpoint can be
+ * blocked by an institution; in that case we simply don't know the expiry.
+ */
+async function readTokenMetadata(
+  baseUrl: string,
+  token: string,
+): Promise<{ expiresAt: Date | null; scopes: string[] } | null> {
+  const hint = token.slice(0, 5);
+  if (hint.length < 5) return null;
+
+  try {
+    const data = await canvasGet<CanvasTokenMetadata>(
+      `${baseUrl}/api/v1/users/self/tokens/${encodeURIComponent(hint)}`,
+      token,
+    );
+
+    if (data.workflow_state && data.workflow_state !== "active") return null;
+    if (!Array.isArray(data.scopes) || !data.scopes.every((scope) => typeof scope === "string")) {
+      return null;
+    }
+
+    return { expiresAt: toDate(data.expires_at), scopes: data.scopes as string[] };
+  } catch (error) {
+    // Restricted token management, older Canvas, or a transient error: proceed
+    // without expiry information rather than blocking the import.
+    if (error instanceof CanvasError) return null;
+    throw error;
+  }
+}
+
+export async function getCanvasTokenInfo(
+  baseUrl: string,
+  token: string,
+): Promise<CanvasTokenInfo> {
+  const metadata = await readTokenMetadata(baseUrl, token);
+  return metadata ?? { expiresAt: null, scopes: null };
+}
+
+/**
+ * Personal access tokens issued to students can be capped at 30 days. When one
+ * is close to expiring, create a replacement with the same scopes and keep the
+ * old one valid until it expires naturally. Best-effort: if the institution
+ * blocks token creation, the current token is returned unchanged.
+ */
+export async function refreshCanvasToken(input: {
+  baseUrl: string;
+  token: string;
+}): Promise<CanvasTokenRefresh> {
+  const { baseUrl, token } = input;
+  const metadata = await readTokenMetadata(baseUrl, token);
+
+  if (!metadata) {
+    return { token, expiresAt: null, scopes: null, rotated: false };
+  }
+
+  const { expiresAt, scopes } = metadata;
+  if (!expiresAt) {
+    return { token, expiresAt, scopes, rotated: false };
+  }
+
+  const remaining = expiresAt.getTime() - Date.now();
+  if (remaining <= 0) {
+    throw new CanvasError("Your Canvas token has expired. Reconnect Canvas in Settings.");
+  }
+  if (remaining > ROTATE_WINDOW_MS) {
+    return { token, expiresAt, scopes, rotated: false };
+  }
+
+  try {
+    const created = await canvasPost<CanvasTokenMetadata>(
+      `${baseUrl}/api/v1/users/self/tokens`,
+      token,
+      {
+        token: {
+          purpose: "StudyStreak automatic renewal",
+          expires_at: new Date(Date.now() + ROTATION_LIFETIME_MS).toISOString(),
+          ...(scopes.length > 0 ? { scopes } : {}),
+        },
+      },
+    );
+
+    const replacement =
+      (typeof created.token === "string" && created.token) ||
+      (typeof created.visible_token === "string" && created.visible_token) ||
+      null;
+    const replacementExpiry = toDate(created.expires_at);
+    const replacementScopes =
+      Array.isArray(created.scopes) && created.scopes.every((scope) => typeof scope === "string")
+        ? (created.scopes as string[])
+        : null;
+
+    const sameScopes =
+      replacementScopes !== null &&
+      replacementScopes.length === scopes.length &&
+      scopes.every((scope) => replacementScopes.includes(scope));
+
+    if (
+      !replacement ||
+      replacement.endsWith("...") ||
+      !replacementExpiry ||
+      replacementExpiry.getTime() <= Date.now() + ROTATE_WINDOW_MS ||
+      created.workflow_state === "pending" ||
+      !sameScopes
+    ) {
+      throw new Error("Canvas returned an unusable replacement token.");
+    }
+
+    return {
+      token: replacement,
+      expiresAt: replacementExpiry,
+      scopes: replacementScopes,
+      rotated: true,
+    };
+  } catch (error) {
+    console.error("Canvas token rotation failed", error);
+    return {
+      token,
+      expiresAt,
+      scopes,
+      rotated: false,
+      warning:
+        "Your Canvas token expires soon and couldn't be renewed automatically. Reconnect Canvas in Settings.",
+    };
+  }
+}
+
 async function mapLimit<T, R>(
   items: T[],
   limit: number,
@@ -164,18 +333,46 @@ function chunk<T>(items: T[], size: number): T[][] {
   return chunks;
 }
 
+/** Canvas only shows assignments that are still relevant to the student. */
+function shouldImportAssignment(
+  assignment: CanvasAssignment,
+  filters: CanvasFilters,
+  now: number,
+): boolean {
+  if (!assignment || typeof assignment.id !== "number" || !assignment.name) return false;
+  if (assignment.published === false) return false;
+  if (assignment.workflow_state === "unpublished" || assignment.workflow_state === "deleted") {
+    return false;
+  }
+
+  // Completed work is history; only keep it when the student explicitly asks.
+  if (toDate(assignment.submission?.submitted_at) && !filters.includeCompleted) {
+    return false;
+  }
+
+  const dueAt = toDate(assignment.due_at);
+  if (!dueAt) return filters.includeNoDueDate;
+
+  return (
+    dueAt.getTime() >= now - PAST_DUE_GRACE_MS &&
+    dueAt.getTime() <= now + filters.upcomingDays * DAY_MS
+  );
+}
+
 /**
- * One-way import: Canvas courses + assignments into this app.
- *
- * Matching is by Canvas ID, so repeated imports update in place instead of
- * duplicating. Local completion state is never cleared by an import.
+ * One-way sync: Canvas courses + the assignments that match the student's
+ * filters. Re-imports update by Canvas ID and remove Canvas items that are no
+ * longer in the filter, so the app never accumulates stale history.
  */
 export async function importCanvasData(input: {
   userId: string;
   baseUrl: string;
   token: string;
+  filters?: CanvasFilters;
 }): Promise<CanvasImportSummary> {
   const { userId, baseUrl, token } = input;
+  const filters = input.filters ?? DEFAULT_CANVAS_FILTERS;
+  const now = Date.now();
 
   const rawCourses = await canvasGetAll<CanvasCourse>(
     `${baseUrl}/api/v1/courses?enrollment_state=active&per_page=${PAGE_LIMIT}`,
@@ -191,7 +388,7 @@ export async function importCanvasData(input: {
   }
 
   const canvasCourses = [...uniqueCourses.values()];
-  if (canvasCourses.length === 0) return { courses: 0, assignments: 0 };
+  if (canvasCourses.length === 0) return { courses: 0, assignments: 0, removed: 0 };
 
   const localCourseIdByCanvasId = new Map<string, string>();
 
@@ -211,39 +408,36 @@ export async function importCanvasData(input: {
 
   const assignmentLists = await mapLimit(canvasCourses, 3, async (course) => {
     try {
-      return await canvasGetAll<CanvasAssignment>(
+      const items = await canvasGetAll<CanvasAssignment>(
         `${baseUrl}/api/v1/courses/${course.id}/assignments?per_page=${PAGE_LIMIT}&include[]=submission`,
         token,
       );
+      return { ok: true as const, items };
     } catch (error) {
       // A single unavailable course shouldn't sink the whole import.
       if (error instanceof CanvasError && (error.status === 403 || error.status === 404)) {
-        return [];
+        return { ok: false as const, items: [] as CanvasAssignment[] };
       }
       throw error;
     }
   });
 
   const rowsByCanvasId = new Map<string, AssignmentInsert>();
+  const syncedLocalCourseIds: string[] = [];
 
   canvasCourses.forEach((course, index) => {
+    const list = assignmentLists[index];
     const courseId = localCourseIdByCanvasId.get(String(course.id)) ?? null;
+    if (list.ok && courseId) syncedLocalCourseIds.push(courseId);
 
-    for (const assignment of assignmentLists[index] ?? []) {
-      if (!assignment || typeof assignment.id !== "number" || !assignment.name) continue;
-      if (assignment.published === false) continue;
-      if (
-        assignment.workflow_state === "unpublished" ||
-        assignment.workflow_state === "deleted"
-      ) {
-        continue;
-      }
+    for (const assignment of list.items) {
+      if (!shouldImportAssignment(assignment, filters, now)) continue;
 
       const canvasAssignmentId = String(assignment.id);
       rowsByCanvasId.set(canvasAssignmentId, {
         userId,
         courseId,
-        title: assignment.name.trim().slice(0, 200),
+        title: assignment.name!.trim().slice(0, 200),
         dueAt: toDate(assignment.due_at),
         completedAt: toDate(assignment.submission?.submitted_at),
         canvasAssignmentId,
@@ -271,5 +465,65 @@ export async function importCanvasData(input: {
       });
   }
 
-  return { courses: canvasCourses.length, assignments: rows.length };
+  let removed = 0;
+
+  if (syncedLocalCourseIds.length > 0) {
+    const existing = await db
+      .select({ id: assignments.id, canvasAssignmentId: assignments.canvasAssignmentId })
+      .from(assignments)
+      .where(
+        and(
+          eq(assignments.userId, userId),
+          inArray(assignments.courseId, syncedLocalCourseIds),
+          isNotNull(assignments.canvasAssignmentId),
+        ),
+      );
+
+    const keep = new Set(rowsByCanvasId.keys());
+    const staleIds = existing
+      .filter((row) => row.canvasAssignmentId && !keep.has(row.canvasAssignmentId))
+      .map((row) => row.id);
+
+    for (const batch of chunk(staleIds, 50)) {
+      await db.delete(assignments).where(inArray(assignments.id, batch));
+    }
+
+    removed = staleIds.length;
+  }
+
+  return { courses: canvasCourses.length, assignments: rows.length, removed };
+}
+
+/**
+ * Remove Canvas-linked assignments that fall outside the current import filters.
+ * Useful after changing filters or for cleaning up a previous import while
+ * Canvas is disconnected. Manual assignments are never touched.
+ */
+export async function cleanupCanvasAssignments(input: {
+  userId: string;
+  filters?: CanvasFilters;
+}): Promise<number> {
+  const filters = input.filters ?? DEFAULT_CANVAS_FILTERS;
+  const now = Date.now();
+
+  const rows = await db
+    .select({ id: assignments.id, dueAt: assignments.dueAt, completedAt: assignments.completedAt })
+    .from(assignments)
+    .where(and(eq(assignments.userId, input.userId), isNotNull(assignments.canvasAssignmentId)));
+
+  const staleIds = rows
+    .filter((row) => {
+      if (row.completedAt) return !filters.includeCompleted;
+      if (!row.dueAt) return !filters.includeNoDueDate;
+
+      const due = row.dueAt.getTime();
+      return due < now - PAST_DUE_GRACE_MS || due > now + filters.upcomingDays * DAY_MS;
+    })
+    .map((row) => row.id);
+
+  for (const batch of chunk(staleIds, 50)) {
+    await db.delete(assignments).where(inArray(assignments.id, batch));
+  }
+
+  return staleIds.length;
 }

@@ -9,6 +9,9 @@ const TOKEN = process.env.MOCK_CANVAS_TOKEN || "mock-token";
 
 const daysFromNow = (days) => new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString();
 
+let currentToken = TOKEN;
+let tokenExpiresAt = daysFromNow(2);
+
 const courses = [
   { id: 101, name: "Biology 101", course_code: "BIO-101", workflow_state: "available" },
   { id: 202, name: "World History", course_code: "HIST-202", workflow_state: "available" },
@@ -43,6 +46,33 @@ const assignments = {
       workflow_state: "unpublished",
       submission: null,
     },
+    {
+      id: 1004,
+      name: "Unit 9 final project",
+      due_at: daysFromNow(90),
+      html_url: `${BASE}/courses/101/assignments/1004`,
+      published: true,
+      workflow_state: "published",
+      submission: null,
+    },
+    {
+      id: 1005,
+      name: "Old missing worksheet",
+      due_at: daysFromNow(-30),
+      html_url: `${BASE}/courses/101/assignments/1005`,
+      published: true,
+      workflow_state: "published",
+      submission: null,
+    },
+    {
+      id: 1006,
+      name: "Old completed essay",
+      due_at: daysFromNow(-60),
+      html_url: `${BASE}/courses/101/assignments/1006`,
+      published: true,
+      workflow_state: "published",
+      submission: { submitted_at: daysFromNow(-50), workflow_state: "submitted" },
+    },
   ],
   202: [
     {
@@ -62,15 +92,53 @@ function send(res, status, body, headers = {}) {
   res.end(JSON.stringify(body));
 }
 
-const server = http.createServer((req, res) => {
+function readBody(req) {
+  return new Promise((resolve) => {
+    let raw = "";
+    req.on("data", (chunk) => {
+      raw += chunk;
+    });
+    req.on("end", () => {
+      try {
+        resolve(JSON.parse(raw || "{}"));
+      } catch {
+        resolve({});
+      }
+    });
+  });
+}
+
+const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, BASE);
 
-  if (req.headers.authorization !== `Bearer ${TOKEN}`) {
+  if (req.headers.authorization !== `Bearer ${currentToken}`) {
     return send(res, 401, { errors: [{ message: "Invalid access token" }] });
   }
 
   if (url.pathname === "/api/v1/users/self") {
     return send(res, 200, { id: 1, name: "Mock Student" });
+  }
+
+  if (url.pathname.startsWith("/api/v1/users/self/tokens/") && req.method === "GET") {
+    return send(res, 200, {
+      expires_at: tokenExpiresAt,
+      scopes: [],
+      workflow_state: "active",
+      token_hint: url.pathname.split("/").pop(),
+    });
+  }
+
+  if (url.pathname === "/api/v1/users/self/tokens" && req.method === "POST") {
+    const body = await readBody(req);
+    currentToken = `rotated~${Math.random().toString(36).slice(2)}`;
+    tokenExpiresAt = body?.token?.expires_at ?? daysFromNow(30);
+    // Canvas currently sends visible_token; keep token absent to exercise the fallback.
+    return send(res, 200, {
+      visible_token: currentToken,
+      expires_at: tokenExpiresAt,
+      scopes: [],
+      workflow_state: "active",
+    });
   }
 
   if (url.pathname === "/api/v1/courses") {
