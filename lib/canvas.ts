@@ -250,7 +250,7 @@ export async function refreshCanvasToken(input: {
       token,
       {
         token: {
-          purpose: "StudyStreak automatic renewal",
+          purpose: "PrepSmarter automatic renewal",
           expires_at: new Date(Date.now() + ROTATION_LIFETIME_MS).toISOString(),
           ...(scopes.length > 0 ? { scopes } : {}),
         },

@@ -84,7 +84,7 @@ export function AppShell({
           <span className="grid size-8 place-items-center rounded-xl bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-500 text-white shadow-lg shadow-indigo-600/25">
             <Flame className="size-4.5" />
           </span>
-          <span className="text-base font-semibold tracking-tight">StudyStreak</span>
+          <span className="text-base font-semibold tracking-tight">PrepSmarter</span>
         </div>
 
         <nav className="flex flex-col gap-1 px-3">
@@ -143,7 +143,7 @@ export function AppShell({
           <span className="grid size-7 place-items-center rounded-lg bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-500 text-white shadow-sm shadow-indigo-600/25">
             <Flame className="size-4" />
           </span>
-          <span className="text-sm font-semibold tracking-tight">StudyStreak</span>
+          <span className="text-sm font-semibold tracking-tight">PrepSmarter</span>
         </div>
         <div className="flex items-center gap-1">
           <span className="inline-flex items-center gap-1 rounded-full border border-orange-200 bg-gradient-to-r from-orange-50 to-amber-50 px-2.5 py-1 text-xs font-semibold text-orange-600">

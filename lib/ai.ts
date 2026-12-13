@@ -106,7 +106,7 @@ export function buildPrompt(input: {
   count: number;
 }): { system: string; user: string } {
   const system = [
-    "You are StudyStreak's study assistant. Turn the student's material into high-quality flashcards.",
+    "You are PrepSmarter's study assistant. Turn the student's material into high-quality flashcards.",
     "Rules:",
     `- Produce at most ${input.count} cards, prioritizing the most important material.`,
     "- One fact per card. Front = a short question or term; back = a concise, complete answer (under ~30 words).",

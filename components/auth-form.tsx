@@ -43,7 +43,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
         <span className="grid size-9 place-items-center rounded-xl bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-500 text-white shadow-lg shadow-indigo-600/25">
           <Flame className="size-5" />
         </span>
-        <span className="text-lg font-semibold tracking-tight">StudyStreak</span>
+        <span className="text-lg font-semibold tracking-tight">PrepSmarter</span>
       </Link>
 
       <div className="w-full max-w-sm rounded-2xl border border-stone-200 bg-white/90 p-6 shadow-xl shadow-indigo-950/5 backdrop-blur">

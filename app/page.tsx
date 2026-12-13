@@ -50,7 +50,7 @@ export default async function LandingPage() {
           <span className="grid size-8 place-items-center rounded-xl bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-500 text-white shadow-lg shadow-indigo-600/25">
             <Flame className="size-4.5" />
           </span>
-          <span className="font-semibold tracking-tight">StudyStreak</span>
+          <span className="font-semibold tracking-tight">PrepSmarter</span>
         </div>
         <nav className="flex items-center gap-2">
           <Link
@@ -141,7 +141,7 @@ export default async function LandingPage() {
       </main>
 
       <footer className="border-t border-stone-200 py-6 text-center text-xs text-stone-400">
-        StudyStreak · a small app for remembering things
+        PrepSmarter · a small app for remembering things
       </footer>
     </div>
   );

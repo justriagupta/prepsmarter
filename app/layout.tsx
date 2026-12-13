@@ -14,8 +14,8 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "StudyStreak",
-    template: "%s · StudyStreak",
+    default: "PrepSmarter",
+    template: "%s · PrepSmarter",
   },
   description:
     "Track assignments, keep a study streak, and remember more with flashcards and quizzes.",

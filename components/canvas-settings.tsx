@@ -419,11 +419,11 @@ export function CanvasSettings({
             <span className="grid size-5 shrink-0 place-items-center rounded-full bg-white text-[11px] font-semibold text-stone-500 ring-1 ring-stone-200">
               3
             </span>
-            Name it StudyStreak and generate it. Copy the token — Canvas only shows it once.
+            Name it PrepSmarter and generate it. Copy the token — Canvas only shows it once.
           </li>
         </ol>
         <p className="mt-3 text-xs text-stone-500">
-          StudyStreak only reads courses and assignments. It never changes anything in Canvas.
+          PrepSmarter only reads courses and assignments. It never changes anything in Canvas.
         </p>
       </section>
     </div>

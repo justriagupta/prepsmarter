@@ -1,4 +1,4 @@
-# StudyStreak
+# PrepSmarter
 
 A small study app for students: track assignments, keep a real study streak, and
 remember old material with flashcards and auto-generated multiple-choice quizzes.
@@ -115,7 +115,7 @@ Create one in Canvas under **Account → Settings → New Access Token**; Canvas
 shows it once.
 
 - Import is **one-way and read-only**: Canvas courses and assignments come into
-  StudyStreak, and nothing is ever written back to Canvas.
+  PrepSmarter, and nothing is ever written back to Canvas.
 - Only **actionable work** is kept by default: open assignments due in the next
   30 days or within the last 7 days. Completed assignments, stale missing work,
   and no-due-date items stay in Canvas. Settings can widen the upcoming window
@@ -126,7 +126,7 @@ shows it once.
   Canvas, which is handy after changing settings or disconnecting.
 - Canvas tokens can be capped at 30 days. When one is within 3 days of expiry,
   the next import asks Canvas for a replacement token with the same scopes and
-  stores it encrypted. If the school blocks token creation, StudyStreak says so
+  stores it encrypted. If the school blocks token creation, PrepSmarter says so
   and you can paste a new token.
 - Tokens are encrypted at rest with AES-256-GCM. Set `CANVAS_TOKEN_SECRET` to a
   separate random value in production; otherwise `BETTER_AUTH_SECRET` is used.

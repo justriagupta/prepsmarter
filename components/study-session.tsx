@@ -62,7 +62,7 @@ export function StudySession({
   /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
     try {
-      const raw = localStorage.getItem(`studystreak:study:${deckId}`);
+      const raw = localStorage.getItem(`prepsmarter:study:${deckId}`);
       if (raw) {
         const saved = JSON.parse(raw) as { order?: unknown; index?: unknown; counts?: unknown };
         const order = Array.isArray(saved.order)
@@ -100,12 +100,12 @@ export function StudySession({
   useEffect(() => {
     if (!hydrated) return;
     if (finished) {
-      localStorage.removeItem(`studystreak:study:${deckId}`);
+      localStorage.removeItem(`prepsmarter:study:${deckId}`);
       return;
     }
     try {
       localStorage.setItem(
-        `studystreak:study:${deckId}`,
+        `prepsmarter:study:${deckId}`,
         JSON.stringify({ order: orderedCards.map((item) => item.id), index, counts }),
       );
     } catch {
