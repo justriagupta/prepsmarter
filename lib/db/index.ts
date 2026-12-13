@@ -19,7 +19,7 @@ if (!/^postgres(ql)?:\/\//.test(connectionString)) {
 
 const isLocal = /(^|@)(localhost|127\.0\.0\.1|\[::1\])(:|\/|$)/.test(connectionString);
 const hasSslMode = /[?&]sslmode=/.test(connectionString);
-const poolMax = Number(process.env.DATABASE_POOL_MAX ?? 1);
+const poolMax = Number(process.env.DATABASE_POOL_MAX ?? 3);
 
 const globalForDb = globalThis as unknown as {
   __postgres?: ReturnType<typeof postgres>;
@@ -30,8 +30,16 @@ const client =
   postgres(connectionString, {
     // Supabase's transaction pooler does not support prepared statements.
     prepare: false,
-    // Vercel can run many short-lived instances; keep each pool tiny.
-    max: Number.isFinite(poolMax) && poolMax > 0 ? poolMax : 1,
+    // ...and it breaks when several queries are in flight on one socket.
+    // postgres.js pipelines by default (up to 100), which leaves the pooler
+    // waiting on a connection that already went back to the pool. Serializing
+    // per connection keeps `Promise.all` page queries working through both the
+    // transaction and session poolers.
+    max_pipeline: 1,
+    // Vercel can run many short-lived instances; keep each pool small.
+    // At least 2 is required: Better Auth uses transactions, and concurrent
+    // page queries need another connection while one is reserved.
+    max: Number.isFinite(poolMax) && poolMax > 1 ? poolMax : 3,
     idle_timeout: 20,
     connect_timeout: 10,
     // Supabase requires TLS. Local Postgres usually does not.

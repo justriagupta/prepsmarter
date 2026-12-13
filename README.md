@@ -44,7 +44,8 @@ quick local iteration you can still use `npm run db:push`.
 `DATABASE_URL` is what the app uses at runtime. `DIRECT_URL` is only used by
 Drizzle for schema changes, because DDL is more reliable outside transaction
 pooling. On Vercel, set `DATABASE_URL` to the transaction pooler and keep
-`DATABASE_POOL_MAX=1` unless you have a reason to raise it. If you connect
+`DATABASE_POOL_MAX=3` unless you have a reason to change it. Use at least `2`;
+Better Auth uses transactions alongside normal page queries. If you connect
 Supabase through Vercel's integration, the app also accepts `POSTGRES_URL` and
 `POSTGRES_URL_NON_POOLING`.
 
@@ -196,5 +197,12 @@ This app is set up for Vercel + Supabase.
    this automatically.
 
 Use Supabase's pooled connection string for `DATABASE_URL`. The app disables
-prepared statements and defaults each instance to a single connection, which
-keeps Vercel's short-lived functions inside Supabase's pooler limits.
+prepared statements and defaults each instance to three connections, which
+keeps Vercel's short-lived functions inside Supabase's pooler limits while
+still allowing Better Auth transactions and parallel page queries.
+
+It also sets `max_pipeline: 1`. postgres.js normally sends several queries at
+once on one socket, and Supabase's transaction pooler never answers some of
+those pipelined queries, which shows up as pages that hang for minutes. If you
+switch database drivers, keep the same rule: one query in flight per connection
+when talking to the transaction pooler.
