@@ -7,7 +7,7 @@ remember old material with flashcards and auto-generated multiple-choice quizzes
 
 - Next.js 16 (App Router, Turbopack) + React 19 + TypeScript
 - Tailwind CSS 4
-- SQLite via Drizzle ORM (single file: `data/study.db`)
+- Supabase Postgres via Drizzle ORM
 - Better Auth (email + password, cookie sessions)
 
 ## Quick start
@@ -18,15 +18,35 @@ cp .env.example .env.local
 openssl rand -hex 32
 
 npm install
-npm run db:push   # create tables
+npm run db:migrate   # apply migrations to Supabase
 npm run dev
 ```
 
 Open http://localhost:3000, create an account, then add a course and an
 assignment.
 
-Requires Node 20+ (developed on Node 22). `better-sqlite3` is a native module,
-so Next is configured to externalize it.
+Requires Node 20+ (developed on Node 22).
+
+## Supabase setup
+
+1. Create a project at [database.new](https://database.new).
+2. Open **Project Settings → Database → Connection string**.
+3. Copy the **Transaction pooler** string into `DATABASE_URL` (port `6543`).
+4. Copy the **Session pooler** or direct string into `DIRECT_URL` (port `5432`).
+5. Replace `<password>` with your database password. If the password contains
+   special characters, URL-encode them.
+6. Run `npm run db:migrate` to create the tables.
+
+The repo includes an initial SQL migration. After changing `lib/db/schema.ts`, run
+`npm run db:generate` to create a new migration, then `npm run db:migrate`. For
+quick local iteration you can still use `npm run db:push`.
+
+`DATABASE_URL` is what the app uses at runtime. `DIRECT_URL` is only used by
+Drizzle for schema changes, because DDL is more reliable outside transaction
+pooling. On Vercel, set `DATABASE_URL` to the transaction pooler and keep
+`DATABASE_POOL_MAX=1` unless you have a reason to raise it. If you connect
+Supabase through Vercel's integration, the app also accepts `POSTGRES_URL` and
+`POSTGRES_URL_NON_POOLING`.
 
 ## Features
 
@@ -163,8 +183,18 @@ npm run test:ai
 
 ## Deploying
 
-Set `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` (your public URL), and
-`DATABASE_URL` in the host's environment. The app needs a Node runtime, not
-static export. SQLite works on a persistent VM or Fly volume; for serverless
-hosts move the Drizzle schema to Turso/libSQL or Postgres and update
-`lib/db/index.ts`.
+This app is set up for Vercel + Supabase.
+
+1. Create a Supabase project and copy the connection strings (see
+   [Supabase setup](#supabase-setup)).
+2. In Vercel, add `DATABASE_URL` (transaction pooler), `BETTER_AUTH_SECRET`,
+   `BETTER_AUTH_URL` (your production URL, e.g. `https://study.example.com`),
+   `CANVAS_TOKEN_SECRET`, and your AI provider variables.
+3. Run `npm run db:migrate` locally with `DIRECT_URL` pointed at the production
+   database to apply the migrations.
+4. Deploy. The app uses the Node.js runtime, not static export; Vercel detects
+   this automatically.
+
+Use Supabase's pooled connection string for `DATABASE_URL`. The app disables
+prepared statements and defaults each instance to a single connection, which
+keeps Vercel's short-lived functions inside Supabase's pooler limits.

@@ -2,7 +2,7 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   cacheComponents: false,
-  serverExternalPackages: ["better-sqlite3"],
+  serverExternalPackages: ["postgres"],
   turbopack: {
     rules: {
       "*.css": {

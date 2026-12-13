@@ -1,14 +1,37 @@
+import { loadEnvConfig } from "@next/env";
 import { defineConfig } from "drizzle-kit";
-import fs from "node:fs";
-import path from "node:path";
 
-const file = (process.env.DATABASE_URL ?? "./data/study.db").replace(/^file:/, "");
-const dbPath = path.isAbsolute(file) ? file : path.join(process.cwd(), file);
-fs.mkdirSync(path.dirname(dbPath), { recursive: true });
+loadEnvConfig(process.cwd());
+
+const url =
+  process.env.DIRECT_URL ??
+  process.env.POSTGRES_URL_NON_POOLING ??
+  process.env.DATABASE_URL ??
+  process.env.POSTGRES_URL;
+
+if (!url) {
+  throw new Error(
+    "Set DIRECT_URL (preferred) or DATABASE_URL to a Postgres connection string before running Drizzle.",
+  );
+}
+
+if (!/^postgres(ql)?:\/\//.test(url)) {
+  throw new Error(
+    "Drizzle is configured for Postgres. Replace the old SQLite DATABASE_URL with your Supabase connection string.",
+  );
+}
+
+const isLocal = /(^|@)(localhost|127\.0\.0\.1|\[::1\])(:|\/|$)/.test(url);
+const hasSslMode = /[?&]sslmode=/.test(url);
 
 export default defineConfig({
-  dialect: "sqlite",
+  dialect: "postgresql",
   schema: "./lib/db/schema.ts",
   out: "./drizzle",
-  dbCredentials: { url: dbPath },
+  dbCredentials: {
+    url,
+    ...(!isLocal && !hasSslMode ? { ssl: "require" as const } : {}),
+  },
+  strict: true,
+  verbose: true,
 });

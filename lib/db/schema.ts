@@ -1,4 +1,4 @@
-import { index, integer, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
+import { boolean, index, integer, pgTable, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
 import { user } from "./auth-schema";
 
 export * from "./auth-schema";
@@ -8,12 +8,9 @@ const id = () =>
     .primaryKey()
     .$defaultFn(() => crypto.randomUUID());
 
-const createdAt = () =>
-  integer("created_at", { mode: "timestamp_ms" })
-    .notNull()
-    .$defaultFn(() => new Date());
+const createdAt = () => timestamp("created_at", { withTimezone: true }).notNull().defaultNow();
 
-export const canvasAccounts = sqliteTable("canvas_accounts", {
+export const canvasAccounts = pgTable("canvas_accounts", {
   id: id(),
   userId: text("user_id")
     .notNull()
@@ -21,16 +18,16 @@ export const canvasAccounts = sqliteTable("canvas_accounts", {
     .references(() => user.id, { onDelete: "cascade" }),
   baseUrl: text("base_url").notNull(),
   tokenCiphertext: text("token_ciphertext").notNull(),
-  tokenExpiresAt: integer("token_expires_at", { mode: "timestamp_ms" }),
+  tokenExpiresAt: timestamp("token_expires_at", { withTimezone: true }),
   tokenScopes: text("token_scopes"), // JSON array when Canvas shares it
-  lastImportedAt: integer("last_imported_at", { mode: "timestamp_ms" }),
+  lastImportedAt: timestamp("last_imported_at", { withTimezone: true }),
   upcomingDays: integer("upcoming_days").notNull().default(30),
-  includeCompleted: integer("include_completed", { mode: "boolean" }).notNull().default(false),
-  includeNoDueDate: integer("include_no_due_date", { mode: "boolean" }).notNull().default(false),
+  includeCompleted: boolean("include_completed").notNull().default(false),
+  includeNoDueDate: boolean("include_no_due_date").notNull().default(false),
   createdAt: createdAt(),
 });
 
-export const courses = sqliteTable(
+export const courses = pgTable(
   "courses",
   {
     id: id(),
@@ -48,7 +45,7 @@ export const courses = sqliteTable(
   ],
 );
 
-export const assignments = sqliteTable(
+export const assignments = pgTable(
   "assignments",
   {
     id: id(),
@@ -58,8 +55,8 @@ export const assignments = sqliteTable(
     courseId: text("course_id").references(() => courses.id, { onDelete: "set null" }),
     title: text("title").notNull(),
     notes: text("notes"),
-    dueAt: integer("due_at", { mode: "timestamp_ms" }),
-    completedAt: integer("completed_at", { mode: "timestamp_ms" }),
+    dueAt: timestamp("due_at", { withTimezone: true }),
+    completedAt: timestamp("completed_at", { withTimezone: true }),
     canvasAssignmentId: text("canvas_assignment_id"),
     canvasUrl: text("canvas_url"),
     createdAt: createdAt(),
@@ -72,7 +69,7 @@ export const assignments = sqliteTable(
   ],
 );
 
-export const decks = sqliteTable(
+export const decks = pgTable(
   "decks",
   {
     id: id(),
@@ -90,7 +87,7 @@ export const decks = sqliteTable(
   ],
 );
 
-export const cards = sqliteTable(
+export const cards = pgTable(
   "cards",
   {
     id: id(),
@@ -106,7 +103,7 @@ export const cards = sqliteTable(
 
 export type ReviewRating = "again" | "hard" | "good" | "easy";
 
-export const cardReviews = sqliteTable(
+export const cardReviews = pgTable(
   "card_reviews",
   {
     id: id(),
@@ -117,9 +114,7 @@ export const cardReviews = sqliteTable(
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
     rating: text("rating").$type<ReviewRating>().notNull(),
-    reviewedAt: integer("reviewed_at", { mode: "timestamp_ms" })
-      .notNull()
-      .$defaultFn(() => new Date()),
+    reviewedAt: timestamp("reviewed_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
     index("card_reviews_card_id_idx").on(table.cardId),
@@ -131,7 +126,7 @@ export const cardReviews = sqliteTable(
  * One row per day a student studied. The streak is derived from these rows,
  * so it can never drift out of sync the way a stored counter would.
  */
-export const studyDays = sqliteTable(
+export const studyDays = pgTable(
   "study_days",
   {
     id: id(),
@@ -144,7 +139,7 @@ export const studyDays = sqliteTable(
   (table) => [uniqueIndex("study_days_user_day_idx").on(table.userId, table.day)],
 );
 
-export const quizAttempts = sqliteTable(
+export const quizAttempts = pgTable(
   "quiz_attempts",
   {
     id: id(),
