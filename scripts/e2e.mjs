@@ -128,6 +128,15 @@ try {
   const soundSwitch = page.getByRole("switch", { name: "Sound effects" });
   await soundSwitch.waitFor();
   ok((await soundSwitch.getAttribute("aria-checked")) === "true", "sound is on by default");
+  const warm = page.getByRole("button", { name: "Warm" });
+  ok((await warm.getAttribute("aria-pressed")) === "true", "warm chime is the default");
+  await page.getByRole("button", { name: "Bright" }).click();
+  await page.getByRole("button", { name: "Preview answer chime" }).click();
+  await page.getByRole("button", { name: "Preview finish chime" }).click();
+  ok(
+    (await page.getByRole("button", { name: "Bright" }).getAttribute("aria-pressed")) === "true",
+    "chime style can be changed",
+  );
   await soundSwitch.click();
   await page.waitForTimeout(200);
   ok((await soundSwitch.getAttribute("aria-checked")) === "false", "sound can be turned off");
@@ -138,7 +147,12 @@ try {
       "false",
     "sound preference survives a reload",
   );
+  ok(
+    (await page.getByRole("button", { name: "Bright" }).getAttribute("aria-pressed")) === "true",
+    "chime style survives a reload",
+  );
   await page.getByRole("switch", { name: "Sound effects" }).click();
+  await page.getByRole("button", { name: "Warm" }).click();
 
   console.log("Courses page reflects colors");
   await page.goto(`${BASE}/courses`);
