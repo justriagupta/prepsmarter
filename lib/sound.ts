@@ -51,8 +51,42 @@ export function setSoundStyle(style: SoundStyle) {
 let audioContext: AudioContext | null = null;
 let master: GainNode | null = null;
 
+type AudioSessionType = "auto" | "playback" | "transient" | "transient-solo" | "ambient" | "play-and-record";
+
+/**
+ * Safari on iOS starts web audio in the "ambient" session, which the
+ * Ring/Silent switch mutes. Declaring a playback session keeps chimes
+ * audible even when the phone is on silent. The API is Safari-only, so
+ * every access is guarded.
+ */
+function configureAudioSession() {
+  if (typeof navigator === "undefined") return;
+  const session = (navigator as Navigator & { audioSession?: { type: AudioSessionType } })
+    .audioSession;
+  if (!session) return;
+  try {
+    session.type = "playback";
+  } catch {
+    // The property can be read-only in older implementations.
+  }
+}
+
+/** Start one silent sample so iOS unlocks the context on the first gesture. */
+function prime(ac: AudioContext) {
+  try {
+    const source = ac.createBufferSource();
+    source.buffer = ac.createBuffer(1, 1, ac.sampleRate);
+    source.connect(ac.destination);
+    source.start(0);
+  } catch {
+    // A failed prime must never block the real chime.
+  }
+}
+
 function audio(): AudioContext | null {
   if (typeof window === "undefined") return null;
+  configureAudioSession();
+
   if (!audioContext) {
     const Ctor =
       window.AudioContext ||
@@ -60,8 +94,9 @@ function audio(): AudioContext | null {
         .webkitAudioContext;
     if (!Ctor) return null;
     audioContext = new Ctor();
+    prime(audioContext);
   }
-  if (audioContext.state === "suspended") void audioContext.resume();
+  if (audioContext.state !== "running") void audioContext.resume();
   return audioContext;
 }
 
@@ -312,4 +347,30 @@ export function playComplete() {
 /** Used by the settings picker so people can hear what they chose. */
 export function playPreview() {
   playCorrect(0);
+}
+
+/**
+ * Warm up audio on the first tap/click/keypress of a page that can make
+ * sound. iOS only allows an AudioContext to start from a user gesture, and
+ * doing it here means the first answer chime is not the thing that has to
+ * wake the context up.
+ */
+if (typeof window !== "undefined") {
+  const flag = "__prepsmarterAudioUnlock";
+  const tagged = window as Window & { [flag]?: boolean };
+  if (!tagged[flag]) {
+    tagged[flag] = true;
+
+    const unlock = () => {
+      configureAudioSession();
+      if (isSoundEnabled()) audio();
+      window.removeEventListener("pointerdown", unlock, true);
+      window.removeEventListener("touchend", unlock, true);
+      window.removeEventListener("keydown", unlock, true);
+    };
+
+    window.addEventListener("pointerdown", unlock, { capture: true, passive: true });
+    window.addEventListener("touchend", unlock, { capture: true, passive: true });
+    window.addEventListener("keydown", unlock, { capture: true, passive: true });
+  }
 }

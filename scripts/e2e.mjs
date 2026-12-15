@@ -16,6 +16,14 @@ const browser = await chromium.launch({
 const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
 page.setDefaultTimeout(15000);
 
+// Safari-only API: pretend it exists so the iOS audio-session path is tested.
+await page.addInitScript(() => {
+  Object.defineProperty(navigator, "audioSession", {
+    configurable: true,
+    value: { type: "auto" },
+  });
+});
+
 try {
   console.log("Sign up");
   await page.goto(`${BASE}/signup`);
@@ -149,6 +157,10 @@ try {
   const warm = page.getByRole("button", { name: "Warm" });
   ok((await warm.getAttribute("aria-pressed")) === "true", "warm chime is the default");
   await page.getByRole("button", { name: "Bright" }).click();
+  ok(
+    (await page.evaluate(() => navigator.audioSession?.type)) === "playback",
+    "iOS audio session switches to playback",
+  );
   await page.getByRole("button", { name: "Preview answer chime" }).click();
   await page.getByRole("button", { name: "Preview finish chime" }).click();
   ok(
