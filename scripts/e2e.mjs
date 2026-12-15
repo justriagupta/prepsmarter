@@ -199,6 +199,17 @@ try {
   await page.getByRole("heading", { name: /Alex/ }).waitFor();
   const streak = await page.getByText(/day[s]? strong|No streak yet/).first().innerText();
   console.log(`  streak label: ${streak}`);
+  const goalRing = page.getByTestId("daily-goal-ring");
+  ok(await goalRing.isVisible(), "dashboard shows the daily goal ring");
+  ok(
+    (await goalRing.getAttribute("aria-label"))?.includes("goal complete"),
+    "goal ring reports a completed day",
+  );
+  ok(await page.getByText("Done for today").isVisible(), "goal card celebrates a completed day");
+  ok(
+    await page.getByText("Ember", { exact: true }).first().isVisible(),
+    "streak card shows the ember tier",
+  );
   await page.screenshot({ path: ".screenshots/dashboard.png", fullPage: true });
   ok(true, "dashboard renders with data");
 

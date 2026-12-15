@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { asc, eq, sql } from "drizzle-orm";
+import { and, asc, eq, gte, lt, sql } from "drizzle-orm";
 import {
   ArrowRight,
   BookOpenCheck,
@@ -9,11 +9,13 @@ import {
 } from "lucide-react";
 import { AssignmentForm } from "@/components/assignment-form";
 import { AssignmentList } from "@/components/assignment-list";
+import { DailyGoalCard } from "@/components/daily-goal-card";
 import { StreakCard } from "@/components/streak-card";
 import { db } from "@/lib/db";
-import { assignments, courses, studyDays } from "@/lib/db/schema";
+import { assignments, cardReviews, courses, quizAttempts, studyDays } from "@/lib/db/schema";
 import { format } from "date-fns";
-import { dueBucket } from "@/lib/date";
+import { dayKey, dueBucket } from "@/lib/date";
+import { summarizeGoal } from "@/lib/goal";
 import { requireUser } from "@/lib/session";
 import { summarizeStreak } from "@/lib/streak";
 import { buttonStyles } from "@/lib/ui";
@@ -32,21 +34,63 @@ function firstName(name: string) {
 export default async function DashboardPage() {
   const user = await requireUser();
 
-  const [open, doneCount, courseRows, dayRows] = await Promise.all([
-    db
-      .select()
-      .from(assignments)
-      .where(sql`${assignments.userId} = ${user.id} and ${assignments.completedAt} is null`)
-      .orderBy(sql`${assignments.dueAt} is null`, asc(assignments.dueAt)),
-    db
-      .select({ value: sql<number>`count(*)` })
-      .from(assignments)
-      .where(sql`${assignments.userId} = ${user.id} and ${assignments.completedAt} is not null`),
-    db.select().from(courses).where(eq(courses.userId, user.id)).orderBy(asc(courses.name)),
-    db.select({ day: studyDays.day }).from(studyDays).where(eq(studyDays.userId, user.id)),
-  ]);
+  // Match the day boundary used when study days are recorded, so the goal and
+  // the streak always agree about what "today" means.
+  const dayStart = new Date(`${dayKey()}T00:00:00`);
+  const dayEnd = new Date(dayStart);
+  dayEnd.setDate(dayEnd.getDate() + 1);
+
+  const [open, doneCount, courseRows, dayRows, reviewsToday, quizzesToday, doneToday] =
+    await Promise.all([
+      db
+        .select()
+        .from(assignments)
+        .where(sql`${assignments.userId} = ${user.id} and ${assignments.completedAt} is null`)
+        .orderBy(sql`${assignments.dueAt} is null`, asc(assignments.dueAt)),
+      db
+        .select({ value: sql<number>`count(*)` })
+        .from(assignments)
+        .where(sql`${assignments.userId} = ${user.id} and ${assignments.completedAt} is not null`),
+      db.select().from(courses).where(eq(courses.userId, user.id)).orderBy(asc(courses.name)),
+      db.select({ day: studyDays.day }).from(studyDays).where(eq(studyDays.userId, user.id)),
+      db
+        .select({ value: sql<number>`count(*)` })
+        .from(cardReviews)
+        .where(
+          and(
+            eq(cardReviews.userId, user.id),
+            gte(cardReviews.reviewedAt, dayStart),
+            lt(cardReviews.reviewedAt, dayEnd),
+          ),
+        ),
+      db
+        .select({ value: sql<number>`count(*)` })
+        .from(quizAttempts)
+        .where(
+          and(
+            eq(quizAttempts.userId, user.id),
+            gte(quizAttempts.createdAt, dayStart),
+            lt(quizAttempts.createdAt, dayEnd),
+          ),
+        ),
+      db
+        .select({ value: sql<number>`count(*)` })
+        .from(assignments)
+        .where(
+          and(
+            eq(assignments.userId, user.id),
+            gte(assignments.completedAt, dayStart),
+            lt(assignments.completedAt, dayEnd),
+          ),
+        ),
+    ]);
 
   const streak = summarizeStreak(dayRows.map((row) => row.day));
+  const goal = summarizeGoal(
+    Number(reviewsToday[0]?.value ?? 0) +
+      Number(quizzesToday[0]?.value ?? 0) +
+      Number(doneToday[0]?.value ?? 0),
+  );
 
   const buckets = { overdue: 0, today: 0, soon: 0, later: 0, none: 0 };
   for (const assignment of open) {
@@ -74,9 +118,11 @@ export default async function DashboardPage() {
         <p className="mt-1.5 max-w-xl text-sm text-indigo-100">
           {needsAttention.length > 0
             ? `${needsAttention.length} thing${needsAttention.length === 1 ? "" : "s"} needs your attention today.`
-            : open.length > 0
-              ? "Nothing due today. A good moment to review some cards."
-              : "No open assignments. Add one, or review a deck to keep the streak going."}
+            : goal.complete
+              ? "Daily goal complete. Anything else is a bonus."
+              : open.length > 0
+                ? "Nothing due today. A good moment to review some cards."
+                : "No open assignments. Add one, or review a deck to keep the streak going."}
         </p>
         <div className="mt-4 flex flex-wrap gap-2 text-xs font-medium">
           <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-3 py-1 backdrop-blur">
@@ -93,6 +139,11 @@ export default async function DashboardPage() {
           )}
         </div>
       </section>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <DailyGoalCard goal={goal} />
+        <StreakCard streak={streak} />
+      </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <div className="flex min-w-0 flex-col gap-6 lg:col-span-2">
@@ -155,8 +206,6 @@ export default async function DashboardPage() {
         </div>
 
         <div className="flex min-w-0 flex-col gap-4">
-          <StreakCard streak={streak} />
-
           <div className="rounded-2xl border border-stone-200 bg-white p-4">
             <p className="text-xs font-medium uppercase tracking-wide text-stone-500">
               This semester

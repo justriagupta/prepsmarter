@@ -12,7 +12,7 @@ import {
   Settings,
 } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
-import type { StreakSummary } from "@/lib/streak";
+import { streakTier, type StreakSummary } from "@/lib/streak";
 
 const NAV = [
   {
@@ -74,6 +74,15 @@ export function AppShell({
   // and gives a phone screen back the height it needs.
   const immersive = pathname.endsWith("/quiz") || pathname.endsWith("/study");
   const initial = user.name.trim().charAt(0).toUpperCase() || "?";
+  const tier = streakTier(streak.current);
+  const flameTone =
+    tier.key === "wildfire"
+      ? "fill-rose-500/30 text-rose-500"
+      : tier.key === "blaze"
+        ? "fill-orange-400/30 text-orange-600"
+        : tier.key === "ember"
+          ? "text-orange-500"
+          : "text-stone-400";
 
   async function signOut() {
     await authClient.signOut();
@@ -113,13 +122,17 @@ export function AppShell({
         <div className="mt-6 px-3">
           <div className="rounded-xl border border-orange-200 bg-gradient-to-br from-orange-50 to-amber-50 px-3 py-2.5">
             <div className="flex items-center gap-1.5 text-xs font-semibold text-orange-700">
-              <Flame className="size-3.5 text-orange-500" />
+              <Flame className={`size-3.5 ${flameTone}`} />
               {streak.current === 0
                 ? "No streak yet"
                 : `${streak.current} day${streak.current === 1 ? "" : "s"} strong`}
             </div>
             <p className="mt-0.5 text-xs text-orange-600/70">
-              {streak.studiedToday ? "Studied today ✓" : "Study today to extend it"}
+              {streak.studiedToday
+                ? "Studied today ✓"
+                : streak.current === 0
+                  ? "Study today to start one"
+                  : "Study today to extend it"}
             </p>
           </div>
         </div>
@@ -154,7 +167,7 @@ export function AppShell({
         </div>
         <div className="flex items-center gap-1">
           <span className="inline-flex items-center gap-1 rounded-full border border-orange-200 bg-gradient-to-r from-orange-50 to-amber-50 px-2.5 py-1 text-xs font-semibold text-orange-600">
-            <Flame className="size-3.5" />
+            <Flame className={`size-3.5 ${flameTone}`} />
             {streak.current}
           </span>
           <button
