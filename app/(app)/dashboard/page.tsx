@@ -94,18 +94,22 @@ export default async function DashboardPage() {
         </div>
       </section>
 
-      <div className="grid gap-6 lg:grid-cols-3">
-        <div className="flex flex-col gap-6 lg:col-span-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <div className="flex min-w-0 flex-col gap-6 lg:col-span-2">
           <section className="rounded-2xl border border-stone-200 bg-white p-5">
             <div className="flex items-center justify-between">
-              <h2 className="flex items-center gap-2 text-sm font-semibold">
+              <h2 className="flex items-center gap-2 whitespace-nowrap text-sm font-semibold">
                 <span className="grid size-7 place-items-center rounded-lg bg-sky-50 text-sky-600">
                   <CalendarClock className="size-4" />
                 </span>
                 Needs attention
               </h2>
-              <Link href="/assignments" className={buttonStyles({ variant: "ghost", size: "sm" })}>
-                All assignments
+              <Link
+                href="/assignments"
+                className={`${buttonStyles({ variant: "ghost", size: "sm" })} shrink-0 whitespace-nowrap`}
+              >
+                <span className="sm:hidden">View all</span>
+                <span className="hidden sm:inline">All assignments</span>
                 <ArrowRight className="size-3.5" />
               </Link>
             </div>
@@ -150,7 +154,7 @@ export default async function DashboardPage() {
           </section>
         </div>
 
-        <div className="flex flex-col gap-4">
+        <div className="flex min-w-0 flex-col gap-4">
           <StreakCard streak={streak} />
 
           <div className="rounded-2xl border border-stone-200 bg-white p-4">

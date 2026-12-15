@@ -18,6 +18,7 @@ body {
   background-attachment: fixed;
   color: var(--color-stone-900);
   font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  overflow-x: clip;
 }
 
 ::selection {
@@ -27,6 +28,18 @@ body {
 input[type="datetime-local"]::-webkit-calendar-picker-indicator {
   cursor: pointer;
   opacity: 0.5;
+}
+
+/*
+ * iOS Safari zooms the page when a field with text smaller than 16px gets
+ * focus. Keep every control at 16px on phones so forms never jump.
+ */
+@media (max-width: 639px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
 }
 
 /*

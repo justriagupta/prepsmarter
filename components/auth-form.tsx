@@ -65,7 +65,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
                 required
                 autoComplete="name"
                 placeholder="Alex Rivera"
-                className="h-10 rounded-lg border border-stone-300 bg-white px-3 text-sm font-normal outline-none placeholder:text-stone-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+                className="h-10 w-full min-w-0 rounded-lg border border-stone-300 bg-white px-3 text-sm font-normal outline-none placeholder:text-stone-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
               />
             </label>
           )}
@@ -78,7 +78,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
               required
               autoComplete="email"
               placeholder="you@school.edu"
-              className="h-10 rounded-lg border border-stone-300 bg-white px-3 text-sm font-normal outline-none placeholder:text-stone-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+              className="h-10 w-full min-w-0 rounded-lg border border-stone-300 bg-white px-3 text-sm font-normal outline-none placeholder:text-stone-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
             />
           </label>
 
@@ -91,7 +91,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
               minLength={8}
               autoComplete={isSignup ? "new-password" : "current-password"}
               placeholder={isSignup ? "At least 8 characters" : "Your password"}
-              className="h-10 rounded-lg border border-stone-300 bg-white px-3 text-sm font-normal outline-none placeholder:text-stone-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+              className="h-10 w-full min-w-0 rounded-lg border border-stone-300 bg-white px-3 text-sm font-normal outline-none placeholder:text-stone-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
             />
           </label>
 

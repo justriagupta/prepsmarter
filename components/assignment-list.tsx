@@ -16,7 +16,7 @@ function DueBadge({ dueAt }: { dueAt: Date | null }) {
   const bucket = dueBucket(dueAt);
   return (
     <span
-      className={`inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium ${BADGE_STYLES[bucket]}`}
+      className={`inline-flex shrink-0 items-center rounded-full border px-2 py-0.5 text-xs font-medium ${BADGE_STYLES[bucket]}`}
     >
       {dueLabel(dueAt)}
     </span>
@@ -94,7 +94,7 @@ export function AssignmentList({
             <DueBadge dueAt={assignment.dueAt} />
 
             {showDelete && (
-              <form action={deleteAssignment}>
+              <form action={deleteAssignment} className="shrink-0">
                 <input type="hidden" name="id" value={assignment.id} />
                 <button
                   type="submit"

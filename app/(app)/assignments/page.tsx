@@ -49,8 +49,8 @@ export default async function AssignmentsPage() {
         </div>
       </header>
 
-      <div className="grid gap-6 lg:grid-cols-3">
-        <div className="flex flex-col gap-5 lg:col-span-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <div className="flex min-w-0 flex-col gap-5 lg:col-span-2">
           {SECTIONS.filter((section) => (grouped.get(section.key)?.length ?? 0) > 0).map(
             (section) => (
               <section key={section.key} className="rounded-2xl border border-stone-200 bg-white p-5">
@@ -94,7 +94,7 @@ export default async function AssignmentsPage() {
           )}
         </div>
 
-        <div className="flex flex-col gap-4">
+        <div className="flex min-w-0 flex-col gap-4">
           <section className="rounded-2xl border border-stone-200 bg-white p-4">
             <h2 className="text-sm font-semibold">Add an assignment</h2>
             <p className="mt-0.5 text-xs text-stone-500">

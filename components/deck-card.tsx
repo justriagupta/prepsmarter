@@ -57,9 +57,9 @@ export function DeckCard({
           {cardCount} card{cardCount === 1 ? "" : "s"}
         </span>
         {course && (
-          <span className="inline-flex items-center gap-1.5 text-stone-500">
-            <span className={`size-1.5 rounded-full ${c.dot}`} />
-            {course.name}
+          <span className="inline-flex min-w-0 max-w-full items-center gap-1.5 text-stone-500">
+            <span className={`size-1.5 shrink-0 rounded-full ${c.dot}`} />
+            <span className="truncate">{course.name}</span>
           </span>
         )}
       </div>

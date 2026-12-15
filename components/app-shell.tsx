@@ -69,6 +69,10 @@ export function AppShell({
   const pathname = usePathname();
   const router = useRouter();
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+  // Quizzes and study sessions have their own close button. Removing the
+  // surrounding chrome keeps the card, answers, and rating buttons centered
+  // and gives a phone screen back the height it needs.
+  const immersive = pathname.endsWith("/quiz") || pathname.endsWith("/study");
   const initial = user.name.trim().charAt(0).toUpperCase() || "?";
 
   async function signOut() {
@@ -78,8 +82,9 @@ export function AppShell({
   }
 
   return (
-    <div className="min-h-dvh">
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-stone-200/80 bg-white/80 backdrop-blur-xl lg:flex">
+    <div className="min-h-dvh overflow-x-clip">
+      {!immersive && (
+        <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-stone-200/80 bg-white/80 backdrop-blur-xl lg:flex">
         <div className="flex h-16 items-center gap-2 px-6">
           <span className="grid size-8 place-items-center rounded-xl bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-500 text-white shadow-lg shadow-indigo-600/25">
             <Flame className="size-4.5" />
@@ -137,8 +142,10 @@ export function AppShell({
           </button>
         </div>
       </aside>
+      )}
 
-      <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-stone-200/80 bg-white/85 px-4 backdrop-blur-xl lg:hidden">
+      {!immersive && (
+        <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-stone-200/80 bg-white/85 px-4 backdrop-blur-xl lg:hidden">
         <div className="flex items-center gap-2">
           <span className="grid size-7 place-items-center rounded-lg bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-500 text-white shadow-sm shadow-indigo-600/25">
             <Flame className="size-4" />
@@ -159,14 +166,20 @@ export function AppShell({
           </button>
         </div>
       </header>
+      )}
 
-      <main className="lg:pl-64">
-        <div className="mx-auto w-full max-w-5xl px-4 pb-24 pt-6 sm:px-6 lg:px-10 lg:pb-12 lg:pt-10">
+      <main className={immersive ? "" : "lg:pl-64"}>
+        <div
+          className={`mx-auto w-full max-w-5xl px-4 pt-6 sm:px-6 lg:px-10 lg:pt-10 ${
+            immersive ? "pb-10" : "pb-24 lg:pb-12"
+          }`}
+        >
           {children}
         </div>
       </main>
 
-      <nav className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 border-t border-stone-200/80 bg-white/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden">
+      {!immersive && (
+        <nav className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 border-t border-stone-200/80 bg-white/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden">
         {NAV.map(({ href, label, icon: Icon, iconClass, activeText }) => (
           <Link
             key={href}
@@ -180,6 +193,7 @@ export function AppShell({
           </Link>
         ))}
       </nav>
+      )}
     </div>
   );
 }

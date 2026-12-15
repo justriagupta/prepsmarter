@@ -170,8 +170,8 @@ export function QuizRunner({
     const offset = circumference - (percent / 100) * circumference;
 
     return (
-      <div className="anim-slide-up mx-auto w-full max-w-xl">
-        <div className="relative overflow-hidden rounded-3xl border border-stone-200 bg-white p-8 text-center shadow-sm">
+      <div className="anim-slide-up mx-auto flex min-h-[calc(100dvh-4rem)] w-full max-w-xl items-center">
+        <div className="relative w-full overflow-hidden rounded-3xl border border-stone-200 bg-white p-8 text-center shadow-sm">
           <div className="pointer-events-none absolute -left-16 -top-20 size-56 rounded-full bg-indigo-200/40 blur-3xl" />
           <div className="pointer-events-none absolute -bottom-24 -right-16 size-56 rounded-full bg-fuchsia-200/40 blur-3xl" />
 

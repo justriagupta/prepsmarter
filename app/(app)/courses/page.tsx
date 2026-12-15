@@ -37,8 +37,8 @@ export default async function CoursesPage() {
         </p>
       </header>
 
-      <div className="grid gap-6 lg:grid-cols-3">
-        <div className="lg:col-span-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <div className="min-w-0 lg:col-span-2">
           {courseRows.length === 0 ? (
             <div className="rounded-2xl border border-stone-200 bg-white p-10 text-center">
               <span className="mx-auto grid size-12 place-items-center rounded-2xl bg-gradient-to-br from-indigo-100 to-fuchsia-100 text-indigo-600">
@@ -96,7 +96,7 @@ export default async function CoursesPage() {
           )}
         </div>
 
-        <section className="h-fit rounded-2xl border border-stone-200 bg-white p-4">
+        <section className="h-fit min-w-0 rounded-2xl border border-stone-200 bg-white p-4">
           <h2 className="text-sm font-semibold">Add a course</h2>
           <p className="mt-0.5 text-xs text-stone-500">
             Pick any of the 13 colors so you can spot it at a glance.

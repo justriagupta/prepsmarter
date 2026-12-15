@@ -44,24 +44,24 @@ export default async function LandingPage() {
   if (session) redirect("/dashboard");
 
   return (
-    <div className="min-h-dvh bg-stone-50">
+    <div className="min-h-dvh overflow-x-clip bg-stone-50">
       <header className="mx-auto flex h-16 w-full max-w-5xl items-center justify-between px-4 sm:px-6">
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2">
           <span className="grid size-8 place-items-center rounded-xl bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-500 text-white shadow-lg shadow-indigo-600/25">
             <Flame className="size-4.5" />
           </span>
           <span className="font-semibold tracking-tight">PrepSmarter</span>
         </div>
-        <nav className="flex items-center gap-2">
+        <nav className="flex items-center gap-1 sm:gap-2">
           <Link
             href="/login"
-            className="rounded-lg px-3 py-2 text-sm font-medium text-stone-600 hover:bg-white"
+            className="hidden whitespace-nowrap rounded-lg px-2.5 py-2 text-sm font-medium text-stone-600 hover:bg-white min-[360px]:inline-flex sm:px-3"
           >
             Sign in
           </Link>
           <Link
             href="/signup"
-            className="rounded-lg bg-gradient-to-r from-indigo-600 to-violet-600 px-3.5 py-2 text-sm font-medium text-white shadow-sm shadow-indigo-600/25 hover:from-indigo-500 hover:to-violet-500"
+            className="whitespace-nowrap rounded-lg bg-gradient-to-r from-indigo-600 to-violet-600 px-3 py-2 text-sm font-medium text-white shadow-sm shadow-indigo-600/25 hover:from-indigo-500 hover:to-violet-500 sm:px-3.5"
           >
             Get started
           </Link>
@@ -88,14 +88,14 @@ export default async function LandingPage() {
           <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <Link
               href="/signup"
-              className="inline-flex h-11 items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 px-5 text-sm font-medium text-white shadow-lg shadow-indigo-600/25 transition-all hover:-translate-y-0.5 hover:shadow-xl hover:shadow-indigo-600/30"
+              className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 px-5 text-sm font-medium text-white shadow-lg shadow-indigo-600/25 transition-all hover:-translate-y-0.5 hover:shadow-xl hover:shadow-indigo-600/30 sm:w-auto"
             >
               Start studying free
               <ArrowRight className="size-4" />
             </Link>
             <Link
               href="/login"
-              className="inline-flex h-11 items-center rounded-xl border border-stone-300 bg-white/80 px-5 text-sm font-medium text-stone-700 backdrop-blur transition-colors hover:bg-white"
+              className="inline-flex h-11 w-full items-center justify-center rounded-xl border border-stone-300 bg-white/80 px-5 text-sm font-medium text-stone-700 backdrop-blur transition-colors hover:bg-white sm:w-auto"
             >
               I already have an account
             </Link>

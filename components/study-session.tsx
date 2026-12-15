@@ -222,8 +222,8 @@ export function StudySession({
     const offset = circumference - (percent / 100) * circumference;
 
     return (
-      <div className="anim-slide-up mx-auto w-full max-w-xl">
-        <div className="relative overflow-hidden rounded-3xl border border-stone-200 bg-white p-8 text-center shadow-sm">
+      <div className="anim-slide-up mx-auto flex min-h-[calc(100dvh-4rem)] w-full max-w-xl items-center">
+        <div className="relative w-full overflow-hidden rounded-3xl border border-stone-200 bg-white p-8 text-center shadow-sm">
           <div className="pointer-events-none absolute -left-16 -top-20 size-56 rounded-full bg-emerald-200/40 blur-3xl" />
           <div className="pointer-events-none absolute -bottom-24 -right-16 size-56 rounded-full bg-sky-200/40 blur-3xl" />
 
@@ -338,7 +338,7 @@ export function StudySession({
   if (!card) return null;
 
   return (
-    <div className="mx-auto w-full max-w-xl">
+    <div className="mx-auto flex min-h-[calc(100dvh-4rem)] w-full max-w-xl flex-col">
       <div className="mb-3 flex items-center justify-between gap-3 text-xs text-stone-500">
         <Link href={`/flashcards/${deckId}`} className="truncate hover:text-stone-800">
           {deckName}
@@ -370,9 +370,10 @@ export function StudySession({
         />
       </div>
 
-      <button
-        type="button"
-        onClick={() => setFlipped((value) => !value)}
+      <div className="my-auto lg:my-0">
+        <button
+          type="button"
+          onClick={() => setFlipped((value) => !value)}
         aria-label={
           flipped
             ? `Answer: ${card.back}. Tap to show the question again.`
@@ -446,6 +447,7 @@ export function StudySession({
         <Flame className="size-3 text-orange-400" />
         Rating a card keeps your streak alive, even for one card.
       </p>
+      </div>
     </div>
   );
 }

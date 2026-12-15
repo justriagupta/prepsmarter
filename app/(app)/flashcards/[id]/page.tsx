@@ -57,19 +57,19 @@ export default async function DeckPage({ params }: { params: Promise<{ id: strin
               <p className="mt-1 text-sm text-stone-600">{deck.description}</p>
             )}
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             {cardRows.length > 0 && (
               <>
                 <Link
                   href={`/flashcards/${deck.id}/study`}
-                  className={buttonStyles({ variant: "primary", size: "sm" })}
+                  className={`${buttonStyles({ variant: "primary", size: "sm" })} whitespace-nowrap`}
                 >
                   <BookOpen className="size-3.5" />
                   Study
                 </Link>
                 <Link
                   href={`/flashcards/${deck.id}/quiz`}
-                  className={buttonStyles({ variant: "secondary", size: "sm" })}
+                  className={`${buttonStyles({ variant: "secondary", size: "sm" })} whitespace-nowrap`}
                 >
                   Quiz
                 </Link>
@@ -77,19 +77,21 @@ export default async function DeckPage({ params }: { params: Promise<{ id: strin
             )}
             <Link
               href={`/flashcards/generate?deck=${deck.id}`}
-              className={buttonStyles({ variant: "ghost", size: "sm" })}
+              className={`${buttonStyles({ variant: "ghost", size: "sm" })} whitespace-nowrap`}
             >
               <Sparkles className="size-3.5" />
-              Generate more
+              Generate
             </Link>
             <form action={deleteDeck}>
               <input type="hidden" name="id" value={deck.id} />
               <button
                 type="submit"
+                aria-label={`Delete ${deck.name}`}
+                title="Delete deck"
                 className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-medium text-stone-500 transition-colors hover:bg-rose-50 hover:text-rose-700"
               >
                 <Trash2 className="size-3.5" />
-                Delete deck
+                <span className="hidden sm:inline">Delete deck</span>
               </button>
             </form>
           </div>

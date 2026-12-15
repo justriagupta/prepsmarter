@@ -27,12 +27,12 @@ export function DeckForm({
         placeholder="Optional description"
         className="h-9 rounded-lg border border-stone-300 bg-white px-3 text-sm outline-none placeholder:text-stone-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
       />
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-col gap-2">
         <select
           name="courseId"
           defaultValue={defaultCourseId}
           aria-label="Course"
-          className="h-9 rounded-lg border border-stone-300 bg-white px-2.5 text-sm text-stone-700 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+          className="h-9 w-full min-w-0 rounded-lg border border-stone-300 bg-white px-2.5 text-sm text-stone-700 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
         >
           <option value="">No course</option>
           {courses.map((course) => (
@@ -41,7 +41,7 @@ export function DeckForm({
             </option>
           ))}
         </select>
-        <SubmitButton size="sm">Add deck</SubmitButton>
+        <SubmitButton size="sm" className="w-full">Add deck</SubmitButton>
       </div>
     </form>
   );

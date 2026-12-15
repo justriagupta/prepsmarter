@@ -127,8 +127,8 @@ ANTHROPIC_API_KEY=sk-ant-...`}
         </div>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-3">
-        <section className="rounded-2xl border border-stone-200 bg-white p-5 lg:col-span-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <section className="min-w-0 rounded-2xl border border-stone-200 bg-white p-5 lg:col-span-2">
           <div className="grid grid-cols-2 gap-1 rounded-xl bg-stone-100 p-1">
             <button
               type="button"
@@ -210,7 +210,7 @@ ANTHROPIC_API_KEY=sk-ant-...`}
                 <select
                   value={target}
                   onChange={(event) => setTarget(event.target.value)}
-                  className="h-9 rounded-lg border border-stone-300 bg-white px-2.5 text-sm text-stone-700 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+                  className="h-9 w-full min-w-0 rounded-lg border border-stone-300 bg-white px-2.5 text-sm text-stone-700 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
                 >
                   <option value="new">A new deck</option>
                   {decks.map((deck) => (
@@ -230,12 +230,12 @@ ANTHROPIC_API_KEY=sk-ant-...`}
                 onChange={(event) => setDeckName(event.target.value)}
                 maxLength={120}
                 placeholder="Deck name (AI will suggest one)"
-                className="h-9 rounded-lg border border-stone-300 bg-white px-3 text-sm outline-none placeholder:text-stone-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+                className="h-9 w-full min-w-0 rounded-lg border border-stone-300 bg-white px-3 text-sm outline-none placeholder:text-stone-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
               />
               <select
                 value={courseId}
                 onChange={(event) => setCourseId(event.target.value)}
-                className="h-9 rounded-lg border border-stone-300 bg-white px-2.5 text-sm text-stone-700 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+                className="h-9 w-full min-w-0 rounded-lg border border-stone-300 bg-white px-2.5 text-sm text-stone-700 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
               >
                 <option value="">No course</option>
                 {courses.map((course) => (
@@ -273,7 +273,7 @@ ANTHROPIC_API_KEY=sk-ant-...`}
           </div>
         </section>
 
-        <aside className="flex h-fit flex-col gap-4">
+        <aside className="flex h-fit min-w-0 flex-col gap-4">
           <div className="rounded-2xl border border-indigo-200 bg-gradient-to-br from-indigo-50 via-white to-fuchsia-50 p-4">
             <p className="flex items-center gap-2 text-sm font-semibold text-indigo-900">
               <Sparkles className="size-4 text-indigo-500" />

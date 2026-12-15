@@ -406,20 +406,30 @@ export function CanvasSettings({
             <span className="grid size-5 shrink-0 place-items-center rounded-full bg-white text-[11px] font-semibold text-stone-500 ring-1 ring-stone-200">
               1
             </span>
-            Open Canvas and go to <strong className="font-medium text-stone-800">Account → Settings</strong>.
+            <span>
+              Open Canvas and go to{" "}
+              <strong className="font-medium text-stone-800">Account → Settings</strong>.
+            </span>
           </li>
           <li className="flex gap-2.5">
             <span className="grid size-5 shrink-0 place-items-center rounded-full bg-white text-[11px] font-semibold text-stone-500 ring-1 ring-stone-200">
               2
             </span>
-            Under <strong className="font-medium text-stone-800">Approved Integrations</strong>, choose{" "}
-            <strong className="font-medium text-stone-800">New Access Token</strong>.
+            <span>
+              Under{" "}
+              <strong className="font-medium text-stone-800">Approved Integrations</strong>,
+              choose{" "}
+              <strong className="font-medium text-stone-800">New Access Token</strong>.
+            </span>
           </li>
           <li className="flex gap-2.5">
             <span className="grid size-5 shrink-0 place-items-center rounded-full bg-white text-[11px] font-semibold text-stone-500 ring-1 ring-stone-200">
               3
             </span>
-            Name it PrepSmarter and generate it. Copy the token — Canvas only shows it once.
+            <span>
+              Name it PrepSmarter and generate it. Copy the token — Canvas only shows it
+              once.
+            </span>
           </li>
         </ol>
         <p className="mt-3 text-xs text-stone-500">

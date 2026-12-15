@@ -51,8 +51,8 @@ export default async function SettingsPage() {
         </p>
       </header>
 
-      <div className="grid gap-6 lg:grid-cols-3">
-        <div className="lg:col-span-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <div className="min-w-0 lg:col-span-2">
           <CanvasSettings
             connected={Boolean(account)}
             baseUrl={account?.baseUrl ?? null}
@@ -68,7 +68,7 @@ export default async function SettingsPage() {
           />
         </div>
 
-        <div className="flex h-fit flex-col gap-4">
+        <div className="flex h-fit min-w-0 flex-col gap-4">
           <SoundToggle />
 
           <section className="rounded-2xl border border-stone-200 bg-white p-5">
