@@ -86,13 +86,31 @@ try {
   console.log("Study session");
   await page.getByRole("link", { name: "Study" }).first().click();
   await page.waitForURL("**/study");
+  ok(await page.getByText("3 left").isVisible(), "study shows how many cards remain");
   for (let i = 0; i < pairs.length; i++) {
     await page.getByText("Click or press Space to flip").click();
+    await page.waitForTimeout(550);
+    if (i === 0) {
+      ok(
+        await page.getByText("How well did you know it? Rate below.").isVisible(),
+        "card flips to reveal the answer",
+      );
+      await page.screenshot({ path: ".screenshots/study-answer.png" });
+    }
     await page.getByRole("button", { name: /Good/ }).click();
     await page.waitForTimeout(600);
   }
   await page.getByText("Session complete").waitFor();
   ok(await page.getByText("You reviewed 3 cards").isVisible(), "study session finishes with summary");
+  ok(
+    (await page.getByTestId("study-solid-percent").innerText()) === "100%",
+    "study summary reports solid cards",
+  );
+  ok(
+    await page.getByText(/in (?:\d+m )?\d+s/).first().isVisible(),
+    "study summary reports session time",
+  );
+  ok(await page.getByText(/streak is safe/).isVisible(), "study summary confirms the streak");
   await page.screenshot({ path: ".screenshots/study-complete.png" });
 
   console.log("Quiz");

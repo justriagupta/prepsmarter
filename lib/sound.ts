@@ -248,6 +248,34 @@ export function playWrong() {
 }
 
 /**
+ * A single soft note for "again" and "hard", so ratings still sound like
+ * acknowledgement without pretending a miss went well.
+ */
+export function playRate(rating: "again" | "hard" | "good" | "easy") {
+  if (rating === "good" || rating === "easy") {
+    playCorrect(rating === "easy" ? 4 : 1);
+    return;
+  }
+
+  const sound = live();
+  if (!sound) return;
+  const { ac, out, style } = sound;
+  const frequency = rating === "again" ? 261.63 : 329.63;
+
+  if (style === "bright") {
+    bell(ac, out, frequency, 0, 0.5, 0.03);
+    return;
+  }
+
+  if (style === "classic") {
+    blip(ac, out, frequency, 0, 0.14, 0.05);
+    return;
+  }
+
+  marimba(ac, out, frequency, 0, 0.4, 0.06);
+}
+
+/**
  * The end-of-quiz moment: a rising four-note figure with a longer final note
  * and a low bed underneath. Around 1.5 seconds, plus the room tail.
  */
