@@ -2,6 +2,7 @@ import { and, count, eq, isNotNull } from "drizzle-orm";
 import { format } from "date-fns";
 import { Lock, RefreshCw, Sparkles } from "lucide-react";
 import { CanvasSettings } from "@/components/canvas-settings";
+import { SoundToggle } from "@/components/sound-toggle";
 import { db } from "@/lib/db";
 import { assignments, canvasAccounts, courses } from "@/lib/db/schema";
 import { requireUser } from "@/lib/session";
@@ -68,6 +69,8 @@ export default async function SettingsPage() {
         </div>
 
         <div className="flex h-fit flex-col gap-4">
+          <SoundToggle />
+
           <section className="rounded-2xl border border-stone-200 bg-white p-5">
             <h2 className="flex items-center gap-2 text-sm font-semibold">
               <Sparkles className="size-4 text-indigo-500" />

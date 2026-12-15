@@ -102,17 +102,43 @@ try {
   await page.waitForURL("**/quiz");
   for (let i = 0; i < pairs.length; i++) {
     await page.getByText("Which answer matches?").waitFor();
-    const prompt = await page.locator("div.mt-5.flex.flex-col.gap-2").locator("xpath=preceding-sibling::p[1]").innerText().catch(() => "");
+    const prompt = await page.getByTestId("quiz-prompt").innerText();
     const pair = pairs.find(([front]) => prompt.includes(front));
-    await page.getByRole("button", { name: pair ? pair[1] : pairs[0][1], exact: true }).click();
+    await page
+      .getByTestId("quiz-option")
+      .filter({ hasText: pair ? pair[1] : pairs[0][1] })
+      .click();
     await page.waitForTimeout(300);
+    if (i === 1) {
+      ok(await page.getByText("2 in a row").isVisible(), "combo badge appears after two correct answers");
+    }
     const nextButton = page.getByRole("button", { name: /^(Next|See results)$/ });
     await nextButton.click();
     await page.waitForTimeout(400);
   }
   await page.getByText("New quiz").waitFor();
-  ok((await page.getByText(/3\/3/).count()) > 0, "quiz scores correct answers (3/3)");
+  ok(await page.getByText("of 3 correct").isVisible(), "quiz reports the final score");
+  ok(await page.getByText("100%").isVisible(), "quiz reports the percentage");
+  ok(await page.getByText("Perfect score").isVisible(), "perfect quizzes earn a badge");
+  ok(await page.getByText("Best run: 3 in a row").isVisible(), "best combo is summarised");
   await page.screenshot({ path: ".screenshots/quiz-result.png" });
+
+  console.log("Sound setting");
+  await page.goto(`${BASE}/settings`);
+  const soundSwitch = page.getByRole("switch", { name: "Sound effects" });
+  await soundSwitch.waitFor();
+  ok((await soundSwitch.getAttribute("aria-checked")) === "true", "sound is on by default");
+  await soundSwitch.click();
+  await page.waitForTimeout(200);
+  ok((await soundSwitch.getAttribute("aria-checked")) === "false", "sound can be turned off");
+  await page.reload();
+  await page.getByRole("switch", { name: "Sound effects" }).waitFor();
+  ok(
+    (await page.getByRole("switch", { name: "Sound effects" }).getAttribute("aria-checked")) ===
+      "false",
+    "sound preference survives a reload",
+  );
+  await page.getByRole("switch", { name: "Sound effects" }).click();
 
   console.log("Courses page reflects colors");
   await page.goto(`${BASE}/courses`);

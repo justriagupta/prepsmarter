@@ -4,7 +4,7 @@ import { and, asc, eq } from "drizzle-orm";
 import { Sparkles } from "lucide-react";
 import { QuizRunner } from "@/components/quiz-runner";
 import { db } from "@/lib/db";
-import { cards, decks } from "@/lib/db/schema";
+import { cards, decks, quizAttempts } from "@/lib/db/schema";
 import { buildQuiz } from "@/lib/quiz";
 import { buttonStyles } from "@/lib/ui";
 import { requireUser } from "@/lib/session";
@@ -21,13 +21,25 @@ export default async function QuizPage({ params }: { params: Promise<{ id: strin
 
   if (!deck) notFound();
 
-  const cardRows = await db
-    .select({ id: cards.id, front: cards.front, back: cards.back })
-    .from(cards)
-    .where(eq(cards.deckId, deck.id))
-    .orderBy(asc(cards.createdAt));
+  const [cardRows, attempts] = await Promise.all([
+    db
+      .select({ id: cards.id, front: cards.front, back: cards.back })
+      .from(cards)
+      .where(eq(cards.deckId, deck.id))
+      .orderBy(asc(cards.createdAt)),
+    db
+      .select({ correct: quizAttempts.correct, total: quizAttempts.total })
+      .from(quizAttempts)
+      .where(and(eq(quizAttempts.userId, user.id), eq(quizAttempts.deckId, deck.id))),
+  ]);
 
   const questions = buildQuiz(cardRows, 10);
+
+  const bestPercent = attempts.reduce<number | null>((best, attempt) => {
+    if (attempt.total <= 0) return best;
+    const percent = Math.round((attempt.correct / attempt.total) * 100);
+    return best === null || percent > best ? percent : best;
+  }, null);
 
   if (questions.length === 0) {
     return (
@@ -48,5 +60,12 @@ export default async function QuizPage({ params }: { params: Promise<{ id: strin
     );
   }
 
-  return <QuizRunner deckId={deck.id} deckName={deck.name} questions={questions} />;
+  return (
+    <QuizRunner
+      deckId={deck.id}
+      deckName={deck.name}
+      questions={questions}
+      bestPercent={bestPercent}
+    />
+  );
 }
