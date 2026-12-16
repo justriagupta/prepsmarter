@@ -13,7 +13,6 @@ import { FlameMark } from "@/components/flame-mark";
 import { StreakCard } from "@/components/streak-card";
 import { db } from "@/lib/db";
 import { assignments, cardReviews, courses, quizAttempts, studyDays } from "@/lib/db/schema";
-import { format } from "date-fns";
 import { dayKey, dueBucket } from "@/lib/date";
 import { summarizeGoal } from "@/lib/goal";
 import { requireUser } from "@/lib/session";
@@ -45,6 +44,12 @@ export default async function DashboardPage() {
   // Match the day boundary used when study days are recorded, so the goal and
   // the streak always agree about what "today" means.
   const today = dayKey(new Date(), timeZone);
+  const dateLabel = new Intl.DateTimeFormat("en-US", {
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+    timeZone,
+  }).format(new Date());
 
   const [open, doneCount, courseRows, dayRows, reviewsToday, quizzesToday, doneToday] =
     await Promise.all([
@@ -116,7 +121,7 @@ export default async function DashboardPage() {
       <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-600 p-6 text-white shadow-xl shadow-indigo-600/20 sm:p-7">
         <div className="pointer-events-none absolute -right-12 -top-16 size-56 rounded-full bg-white/10 blur-2xl" />
         <div className="pointer-events-none absolute -bottom-28 left-8 size-60 rounded-full bg-fuchsia-400/20 blur-3xl" />
-        <p className="text-sm text-indigo-100">{format(new Date(), "EEEE, MMMM d")}</p>
+        <p className="text-sm text-indigo-100">{dateLabel}</p>
         <h1 className="mt-0.5 text-2xl font-semibold tracking-tight sm:text-3xl">
           {greeting(timeZone)}, {firstName(user.name)}
         </h1>
