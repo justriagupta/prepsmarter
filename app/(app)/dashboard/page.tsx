@@ -1,15 +1,15 @@
 import Link from "next/link";
-import { and, asc, eq, gte, lt, sql } from "drizzle-orm";
+import { and, asc, eq, sql } from "drizzle-orm";
 import {
   ArrowRight,
   BookOpenCheck,
   CalendarClock,
-  Flame,
   ListChecks,
 } from "lucide-react";
 import { AssignmentForm } from "@/components/assignment-form";
 import { AssignmentList } from "@/components/assignment-list";
 import { DailyGoalCard } from "@/components/daily-goal-card";
+import { FlameMark } from "@/components/flame-mark";
 import { StreakCard } from "@/components/streak-card";
 import { db } from "@/lib/db";
 import { assignments, cardReviews, courses, quizAttempts, studyDays } from "@/lib/db/schema";
@@ -18,10 +18,17 @@ import { dayKey, dueBucket } from "@/lib/date";
 import { summarizeGoal } from "@/lib/goal";
 import { requireUser } from "@/lib/session";
 import { summarizeStreak } from "@/lib/streak";
+import { requestTimeZone } from "@/lib/timezone";
 import { buttonStyles } from "@/lib/ui";
 
-function greeting() {
-  const hour = new Date().getHours();
+function greeting(timeZone: string) {
+  const hour = Number(
+    new Intl.DateTimeFormat("en-US", {
+      hour: "numeric",
+      hourCycle: "h23",
+      timeZone,
+    }).format(new Date()),
+  );
   if (hour < 12) return "Good morning";
   if (hour < 18) return "Good afternoon";
   return "Good evening";
@@ -33,12 +40,11 @@ function firstName(name: string) {
 
 export default async function DashboardPage() {
   const user = await requireUser();
+  const timeZone = await requestTimeZone();
 
   // Match the day boundary used when study days are recorded, so the goal and
   // the streak always agree about what "today" means.
-  const dayStart = new Date(`${dayKey()}T00:00:00`);
-  const dayEnd = new Date(dayStart);
-  dayEnd.setDate(dayEnd.getDate() + 1);
+  const today = dayKey(new Date(), timeZone);
 
   const [open, doneCount, courseRows, dayRows, reviewsToday, quizzesToday, doneToday] =
     await Promise.all([
@@ -59,8 +65,7 @@ export default async function DashboardPage() {
         .where(
           and(
             eq(cardReviews.userId, user.id),
-            gte(cardReviews.reviewedAt, dayStart),
-            lt(cardReviews.reviewedAt, dayEnd),
+            sql`(${cardReviews.reviewedAt} AT TIME ZONE ${timeZone})::date = ${today}::date`,
           ),
         ),
       db
@@ -69,8 +74,7 @@ export default async function DashboardPage() {
         .where(
           and(
             eq(quizAttempts.userId, user.id),
-            gte(quizAttempts.createdAt, dayStart),
-            lt(quizAttempts.createdAt, dayEnd),
+            sql`(${quizAttempts.createdAt} AT TIME ZONE ${timeZone})::date = ${today}::date`,
           ),
         ),
       db
@@ -79,18 +83,19 @@ export default async function DashboardPage() {
         .where(
           and(
             eq(assignments.userId, user.id),
-            gte(assignments.completedAt, dayStart),
-            lt(assignments.completedAt, dayEnd),
+            sql`(${assignments.completedAt} AT TIME ZONE ${timeZone})::date = ${today}::date`,
           ),
         ),
     ]);
 
-  const streak = summarizeStreak(dayRows.map((row) => row.day));
-  const goal = summarizeGoal(
-    Number(reviewsToday[0]?.value ?? 0) +
-      Number(quizzesToday[0]?.value ?? 0) +
-      Number(doneToday[0]?.value ?? 0),
+  const streak = summarizeStreak(
+    dayRows.map((row) => row.day),
+    today,
   );
+  const reviews = Number(reviewsToday[0]?.value ?? 0);
+  const quizzes = Number(quizzesToday[0]?.value ?? 0);
+  const tasks = Number(doneToday[0]?.value ?? 0);
+  const goal = summarizeGoal(reviews + quizzes + tasks);
 
   const buckets = { overdue: 0, today: 0, soon: 0, later: 0, none: 0 };
   for (const assignment of open) {
@@ -113,7 +118,7 @@ export default async function DashboardPage() {
         <div className="pointer-events-none absolute -bottom-28 left-8 size-60 rounded-full bg-fuchsia-400/20 blur-3xl" />
         <p className="text-sm text-indigo-100">{format(new Date(), "EEEE, MMMM d")}</p>
         <h1 className="mt-0.5 text-2xl font-semibold tracking-tight sm:text-3xl">
-          {greeting()}, {firstName(user.name)}
+          {greeting(timeZone)}, {firstName(user.name)}
         </h1>
         <p className="mt-1.5 max-w-xl text-sm text-indigo-100">
           {needsAttention.length > 0
@@ -126,7 +131,7 @@ export default async function DashboardPage() {
         </p>
         <div className="mt-4 flex flex-wrap gap-2 text-xs font-medium">
           <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-3 py-1 backdrop-blur">
-            <Flame className="size-3.5 text-amber-300" />
+            <FlameMark id="hero-streak-flame" className="size-4" />
             {streak.current} day streak
           </span>
           <span className="rounded-full bg-white/15 px-3 py-1 backdrop-blur">
@@ -141,7 +146,7 @@ export default async function DashboardPage() {
       </section>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <DailyGoalCard goal={goal} />
+        <DailyGoalCard goal={goal} breakdown={{ reviews, quizzes, tasks }} />
         <StreakCard streak={streak} />
       </div>
 

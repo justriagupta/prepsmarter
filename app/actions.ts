@@ -28,6 +28,7 @@ import {
 } from "@/lib/db/schema";
 import { dayKey } from "@/lib/date";
 import { requireUser } from "@/lib/session";
+import { requestTimeZone } from "@/lib/timezone";
 
 import { COURSE_COLORS } from "@/lib/colors";
 
@@ -44,9 +45,10 @@ function optionalId(value: string): string | null {
 }
 
 async function logStudyDay(userId: string) {
+  const timeZone = await requestTimeZone();
   await db
     .insert(studyDays)
-    .values({ userId, day: dayKey() })
+    .values({ userId, day: dayKey(new Date(), timeZone) })
     .onConflictDoNothing();
 }
 

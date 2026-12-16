@@ -207,6 +207,10 @@ try {
   );
   ok(await page.getByText("Done for today").isVisible(), "goal card celebrates a completed day");
   ok(
+    await page.getByText(/3 cards reviewed/).isVisible(),
+    "goal card explains what counted toward the goal",
+  );
+  ok(
     await page.getByText("Ember", { exact: true }).first().isVisible(),
     "streak card shows the ember tier",
   );

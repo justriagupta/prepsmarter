@@ -2,6 +2,20 @@ import Link from "next/link";
 import { ArrowRight, Check } from "lucide-react";
 import type { DailyGoalSummary } from "@/lib/goal";
 
+export type GoalBreakdown = {
+  reviews: number;
+  quizzes: number;
+  tasks: number;
+};
+
+function activityLabel({ reviews, quizzes, tasks }: GoalBreakdown) {
+  const parts: string[] = [];
+  if (reviews > 0) parts.push(`${reviews} card${reviews === 1 ? "" : "s"} reviewed`);
+  if (quizzes > 0) parts.push(`${quizzes} quiz${quizzes === 1 ? "" : "zes"}`);
+  if (tasks > 0) parts.push(`${tasks} task${tasks === 1 ? "" : "s"} done`);
+  return parts.join(" · ");
+}
+
 const SIZE = 88;
 const STROKE = 8;
 const RADIUS = (SIZE - STROKE) / 2;
@@ -18,9 +32,7 @@ function GoalRing({ goal }: { goal: DailyGoalSummary }) {
       data-testid="daily-goal-ring"
       role="img"
       aria-label={
-        goal.complete
-          ? `Daily goal complete: ${goal.done} ${goal.done === 1 ? "action" : "actions"} today`
-          : `${goal.done} of ${goal.goal} daily actions complete`
+        goal.complete ? "Daily goal complete" : `${goal.done} of ${goal.goal} daily actions complete`
       }
     >
       <svg width={SIZE} height={SIZE} viewBox={`0 0 ${SIZE} ${SIZE}`} className="-rotate-90">
@@ -83,7 +95,15 @@ function GoalRing({ goal }: { goal: DailyGoalSummary }) {
   );
 }
 
-export function DailyGoalCard({ goal }: { goal: DailyGoalSummary }) {
+export function DailyGoalCard({
+  goal,
+  breakdown,
+}: {
+  goal: DailyGoalSummary;
+  breakdown: GoalBreakdown;
+}) {
+  const activity = activityLabel(breakdown);
+
   return (
     <section
       aria-labelledby="daily-goal-title"
@@ -117,10 +137,13 @@ export function DailyGoalCard({ goal }: { goal: DailyGoalSummary }) {
               : `${goal.remaining} ${goal.remaining === 1 ? "action" : "actions"} to go`}
           </p>
           <p className="mt-1 text-xs leading-relaxed text-stone-500">
-            {goal.complete
-              ? `${goal.done} ${goal.done === 1 ? "action" : "actions"} today. Anything else is a bonus.`
-              : "Review a card, finish a quiz, or check off a task."}
+            {activity
+              ? `${activity} today.`
+              : "Each card review, quiz, or completed task counts as one."}
           </p>
+          {goal.complete && (
+            <p className="mt-0.5 text-[11px] text-stone-400">Anything else is a bonus.</p>
+          )}
           <Link
             href="/flashcards"
             className={`mt-2 inline-flex items-center gap-1 text-xs font-semibold transition-colors ${
