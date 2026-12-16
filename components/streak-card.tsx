@@ -85,24 +85,29 @@ export function StreakCard({ streak }: { streak: StreakSummary }) {
         </span>
       </div>
 
-      <div className="relative mt-3 flex gap-1.5">
+      <div className="relative mt-3 flex w-full justify-between gap-1.5">
         {streak.week.map(({ day, active }, index) => {
           const date = new Date(`${day}T12:00:00`);
           const isToday = index === streak.week.length - 1;
           return (
-            <div key={day} className="flex flex-col items-center gap-1">
+            <div key={day} className="flex flex-col items-center gap-1" title={day}>
               <span
-                className={`size-2.5 rounded-full ${
-                  active
-                    ? tier.key === "wildfire"
-                      ? "bg-rose-500"
-                      : tier.key === "blaze"
-                        ? "bg-orange-500"
-                        : "bg-orange-400"
-                    : "bg-stone-200"
-                } ${isToday ? "ring-2 ring-stone-400/50 ring-offset-1" : ""}`}
-                title={day}
-              />
+                className="grid size-4 place-items-center"
+                data-testid={active ? `week-flame-${day}` : undefined}
+              >
+                {active ? (
+                  <FlameMark
+                    id={`week-flame-${day}`}
+                    className={`size-4 ${
+                      isToday
+                        ? "anim-flame drop-shadow-[0_1px_3px_rgba(249,115,22,0.45)]"
+                        : ""
+                    }`}
+                  />
+                ) : (
+                  <span className="size-2 rounded-full bg-stone-200" />
+                )}
+              </span>
               <span
                 className={`text-[10px] leading-none ${
                   isToday ? "font-semibold text-stone-600" : "text-stone-400"

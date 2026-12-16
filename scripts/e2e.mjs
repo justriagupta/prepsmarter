@@ -214,6 +214,10 @@ try {
     await page.getByText("Ember", { exact: true }).first().isVisible(),
     "streak card shows the ember tier",
   );
+  ok(
+    (await page.getByTestId(/^week-flame-/).count()) >= 1,
+    "active days are marked with a flame",
+  );
   await page.screenshot({ path: ".screenshots/dashboard.png", fullPage: true });
   ok(true, "dashboard renders with data");
 
