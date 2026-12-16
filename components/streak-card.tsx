@@ -1,4 +1,4 @@
-import { FlameMark } from "@/components/flame-mark";
+import { Flame } from "lucide-react";
 import { streakTier, type StreakSummary, type StreakTierKey } from "@/lib/streak";
 
 const DAY_LABELS = ["S", "M", "T", "W", "T", "F", "S"];
@@ -8,7 +8,9 @@ const TIER_STYLES: Record<
   {
     card: string;
     label: string;
-    mark: string;
+    badge: string;
+    icon: string;
+    iconSize: string;
     bar: string;
     glow: string;
   }
@@ -16,28 +18,36 @@ const TIER_STYLES: Record<
   cold: {
     card: "border-stone-200 bg-gradient-to-br from-white via-stone-50 to-white",
     label: "text-stone-500",
-    mark: "size-11 grayscale opacity-40",
+    badge: "bg-stone-100",
+    icon: "text-stone-300",
+    iconSize: "size-6",
     bar: "bg-stone-300",
     glow: "bg-stone-200/40",
   },
   ember: {
     card: "border-orange-200 bg-gradient-to-br from-orange-50 via-amber-50 to-white",
     label: "text-orange-600",
-    mark: "size-12 drop-shadow-[0_4px_8px_rgba(249,115,22,0.25)]",
+    badge: "bg-orange-100",
+    icon: "text-orange-500",
+    iconSize: "size-6",
     bar: "bg-gradient-to-r from-orange-400 to-amber-400",
     glow: "bg-orange-300/30",
   },
   blaze: {
     card: "border-amber-300 bg-gradient-to-br from-amber-50 via-orange-50 to-white",
     label: "text-amber-700",
-    mark: "size-14 drop-shadow-[0_6px_12px_rgba(249,115,22,0.35)]",
+    badge: "bg-amber-100",
+    icon: "fill-orange-400/40 text-orange-600",
+    iconSize: "size-7",
     bar: "bg-gradient-to-r from-orange-500 to-rose-500",
     glow: "bg-orange-400/40",
   },
   wildfire: {
     card: "border-rose-300 bg-gradient-to-br from-rose-50 via-orange-50 to-amber-50",
     label: "text-rose-600",
-    mark: "size-16 drop-shadow-[0_6px_16px_rgba(244,63,94,0.4)]",
+    badge: "bg-rose-100",
+    icon: "fill-rose-500/40 text-rose-600",
+    iconSize: "size-8",
     bar: "bg-gradient-to-r from-rose-500 via-orange-500 to-amber-400",
     glow: "bg-rose-400/40",
   },
@@ -62,7 +72,7 @@ export function StreakCard({ streak }: { streak: StreakSummary }) {
             id="streak-title"
             className={`flex items-center gap-1.5 text-xs font-medium uppercase tracking-wide ${styles.label}`}
           >
-            <FlameMark id="streak-title-flame" className="size-4" />
+            <Flame className="size-4" />
             {tier.name}
           </h2>
           <div className="mt-1 flex items-end gap-1.5">
@@ -75,39 +85,39 @@ export function StreakCard({ streak }: { streak: StreakSummary }) {
           </div>
         </div>
 
-        <span className="relative grid size-16 shrink-0 place-items-center" aria-hidden>
-          <span className={`absolute size-10 rounded-full blur-xl ${styles.glow}`} />
-          <FlameMark
-            id={`streak-${tier.key}`}
-            className={`relative ${styles.mark}`}
-            animated={tier.key !== "cold"}
+        <span
+          className={`grid size-12 shrink-0 place-items-center rounded-2xl ${styles.badge}`}
+          aria-hidden
+        >
+          <Flame
+            className={`${styles.iconSize} ${styles.icon} ${
+              tier.key === "cold" ? "" : "anim-flame"
+            }`}
+            style={{
+              animationDuration: tier.key === "wildfire" ? "1.8s" : "2.8s",
+            }}
           />
         </span>
       </div>
 
-      <div className="relative mt-3 flex w-full justify-between gap-1.5">
+      <div className="relative mt-3 flex gap-1.5">
         {streak.week.map(({ day, active }, index) => {
           const date = new Date(`${day}T12:00:00`);
           const isToday = index === streak.week.length - 1;
           return (
-            <div key={day} className="flex flex-col items-center gap-1" title={day}>
+            <div key={day} className="flex flex-col items-center gap-1">
               <span
-                className="grid size-4 place-items-center"
-                data-testid={active ? `week-flame-${day}` : undefined}
-              >
-                {active ? (
-                  <FlameMark
-                    id={`week-flame-${day}`}
-                    className={`size-4 ${
-                      isToday
-                        ? "anim-flame drop-shadow-[0_1px_3px_rgba(249,115,22,0.45)]"
-                        : ""
-                    }`}
-                  />
-                ) : (
-                  <span className="size-2 rounded-full bg-stone-200" />
-                )}
-              </span>
+                className={`size-2.5 rounded-full ${
+                  active
+                    ? tier.key === "wildfire"
+                      ? "bg-rose-500"
+                      : tier.key === "blaze"
+                        ? "bg-orange-500"
+                        : "bg-orange-400"
+                    : "bg-stone-200"
+                } ${isToday ? "ring-2 ring-stone-400/50 ring-offset-1" : ""}`}
+                title={day}
+              />
               <span
                 className={`text-[10px] leading-none ${
                   isToday ? "font-semibold text-stone-600" : "text-stone-400"

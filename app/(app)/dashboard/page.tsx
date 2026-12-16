@@ -4,12 +4,12 @@ import {
   ArrowRight,
   BookOpenCheck,
   CalendarClock,
+  Flame,
   ListChecks,
 } from "lucide-react";
 import { AssignmentForm } from "@/components/assignment-form";
 import { AssignmentList } from "@/components/assignment-list";
 import { DailyGoalCard } from "@/components/daily-goal-card";
-import { FlameMark } from "@/components/flame-mark";
 import { StreakCard } from "@/components/streak-card";
 import { db } from "@/lib/db";
 import { assignments, cardReviews, courses, quizAttempts, studyDays } from "@/lib/db/schema";
@@ -136,7 +136,7 @@ export default async function DashboardPage() {
         </p>
         <div className="mt-4 flex flex-wrap gap-2 text-xs font-medium">
           <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-3 py-1 backdrop-blur">
-            <FlameMark id="hero-streak-flame" className="size-4" />
+            <Flame className="size-3.5 text-amber-300" />
             {streak.current} day streak
           </span>
           <span className="rounded-full bg-white/15 px-3 py-1 backdrop-blur">
