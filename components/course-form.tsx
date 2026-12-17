@@ -23,7 +23,8 @@ export function CourseForm() {
             <label
               key={color}
               className="cursor-pointer"
-              title={color[0].toUpperCase() + color.slice(1)}
+              title={COURSE_COLORS[color].label}
+              aria-label={COURSE_COLORS[color].label}
             >
               <input
                 type="radio"

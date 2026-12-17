@@ -25,6 +25,17 @@
   --color-danger: #9c3d2e;
   --color-danger-soft: #f7ebe6;
 
+  /* Course label tones, kept within the Emerald & Oat family. */
+  --color-pine: #185a44;
+  --color-spruce: #3f6f6a;
+  --color-eucalyptus: #5f8a7a;
+  --color-sage-moss: #8f9a6f;
+  --color-ochre: #b08a4a;
+  --color-sand: #a68a64;
+  --color-rosewood: #a65d4e;
+  --color-rosewood-dark: #8a4a3c;
+  --color-slate: #4f625c;
+
   /* Warm neutral ramp so stone utilities match the paper palette. */
   --color-stone-50: #f7f3e8;
   --color-stone-100: #f0e9da;

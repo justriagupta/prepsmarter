@@ -7,9 +7,9 @@ import { dueBucket, dueLabel } from "@/lib/date";
 const BADGE_STYLES = {
   overdue: "bg-danger-soft text-danger border-danger/25",
   today: "bg-[#f6ebe0] text-bark border-clay/30",
-  soon: "bg-forest/10 text-forest border-forest/20",
-  later: "bg-stone-50 text-stone-600 border-stone-200",
-  none: "bg-stone-50 text-stone-400 border-stone-200",
+  soon: "bg-forest/10 text-forest border-forest/25",
+  later: "bg-sage/30 text-olive border-moss/25",
+  none: "bg-stone-50 text-stone-500 border-stone-300",
 } as const;
 
 function DueBadge({ dueAt }: { dueAt: Date | null }) {
