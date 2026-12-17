@@ -57,6 +57,15 @@ Supabase through Vercel's integration, the app also accepts `POSTGRES_URL` and
 - **Streak** derived from `study_days` rows, so it can never drift out of sync.
   A day counts when you complete an assignment or review/quiz cards — not when
   you log in.
+- **Daily Challenge** — one mixed review per day that pulls up to ten cards from
+  every subject (due cards first, then new ones) and mixes **multiple choice**,
+  **fill in the blank**, **matching**, and **flashcards**. The generated
+  challenge is saved per day, progress resumes after a reload, and the dashboard
+  shows whether today's challenge is done and your score.
+- **Spaced repetition** — every card has its own schedule. Study ratings
+  (Again/Hard/Good/Easy) and Daily Challenge answers update the next review date
+  with an SM-2-style algorithm; hard or missed cards come back sooner. Manual
+  deck study and quiz modes are still available anytime.
 - **Flashcards** with decks per course, study mode (Again/Hard/Good/Easy,
   keyboard shortcuts 1–4, Space to flip), and quiz mode that builds distractors
   from other cards in the deck. A **close (X)** button exits mid-session; study
@@ -68,7 +77,8 @@ Supabase through Vercel's integration, the app also accepts `POSTGRES_URL` and
 - **Canvas import** — connect a Canvas account in Settings and pull in active
   courses and their published assignments, with due dates and submitted work.
   Re-importing updates the same items instead of duplicating them.
-- **Quiz attempts** and **card reviews** recorded for future spaced repetition.
+- **Quiz attempts** and **card reviews** are recorded, feeding the study streak,
+  daily goal, and card schedules.
 
 ## AI setup
 
@@ -135,12 +145,15 @@ shows it once.
 
 `lib/db/auth-schema.ts` holds the Better Auth tables. `lib/db/schema.ts` adds
 `canvas_accounts`, `courses`, `assignments`, `decks`, `cards`, `card_reviews`,
-`study_days`, and `quiz_attempts`. Canvas-sourced rows keep their Canvas IDs for
-deduplication (`courses.canvas_course_id`, `assignments.canvas_assignment_id`)
-and links (`assignments.canvas_url`). Imported courses also get a Canvas ID so
-they can be re-imported in place. All app tables cascade from `user`, and
-`courseId` foreign keys use `set null` so deleting a course never deletes student
-work.
+`card_schedules`, `daily_challenges`, `study_days`, and `quiz_attempts`.
+`card_schedules` stores each card's ease, interval, repetitions, lapses, and
+next due date. `daily_challenges` stores one generated challenge per student per
+local day (items are JSON) along with its score and completion time. Canvas-sourced
+rows keep their Canvas IDs for deduplication (`courses.canvas_course_id`,
+`assignments.canvas_assignment_id`) and links (`assignments.canvas_url`). Imported
+courses also get a Canvas ID so they can be re-imported in place. All app tables
+cascade from `user`, and `courseId` foreign keys use `set null` so deleting a
+course never deletes student work.
 
 Streak days are stored as `YYYY-MM-DD` in the server's local timezone. For a
 multi-timezone deployment, add a timezone column to `user` and compute the day
@@ -150,8 +163,10 @@ key per user.
 
 ```bash
 npm run test:quiz      # quiz generator invariants (no server needed)
+npm run test:challenge # daily challenge generator + SRS schedule invariants (no server needed)
 npm run test:json      # JSON recovery for messy/truncated model output (no server needed)
 npm run test:e2e       # full browser flow: signup → course → assignment → cards → study → quiz
+npm run test:challenge:e2e # daily challenge flow: two subjects, all formats, resume, results
 npm run test:ai        # AI generation flow against a local mock provider (no API key needed)
 npm run test:ai:live   # one real generation against the configured provider (spends a few tokens)
 npm run test:resume    # exit a study session mid-deck and confirm it resumes
@@ -176,7 +191,7 @@ npm run test:ai
 
 ## Roadmap
 
-- SM-2 style scheduling using `card_reviews` (data already collected)
+- Fun challenge games and weekly goals
 - Richer Canvas sync: grades, submission comments, and assignment descriptions
 - Reminders for due-today assignments
 - Shared decks between classmates

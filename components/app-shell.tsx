@@ -72,7 +72,8 @@ export function AppShell({
   // Quizzes and study sessions have their own close button. Removing the
   // surrounding chrome keeps the card, answers, and rating buttons centered
   // and gives a phone screen back the height it needs.
-  const immersive = pathname.endsWith("/quiz") || pathname.endsWith("/study");
+  const immersive =
+    pathname.endsWith("/quiz") || pathname.endsWith("/study") || pathname === "/challenge";
   const initial = user.name.trim().charAt(0).toUpperCase() || "?";
   const tier = streakTier(streak.current);
   const flameTone =

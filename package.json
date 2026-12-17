@@ -16,6 +16,8 @@
     "db:studio": "drizzle-kit studio",
     "test:e2e": "node scripts/e2e.mjs",
     "test:quiz": "node --experimental-strip-types scripts/quiz-check.ts",
+    "test:challenge": "node --experimental-strip-types scripts/challenge-check.ts",
+    "test:challenge:e2e": "node scripts/challenge-e2e.mjs",
     "test:ai": "node scripts/ai-e2e.mjs",
     "test:ai:live": "node scripts/ai-live.mjs",
     "test:json": "node --experimental-strip-types scripts/json-repair-check.ts",

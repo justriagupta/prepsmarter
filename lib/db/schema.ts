@@ -1,4 +1,15 @@
-import { boolean, index, integer, pgTable, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
+import {
+  boolean,
+  doublePrecision,
+  index,
+  integer,
+  jsonb,
+  pgTable,
+  text,
+  timestamp,
+  uniqueIndex,
+} from "drizzle-orm/pg-core";
+import type { DailyChallengeItem } from "../challenge";
 import { user } from "./auth-schema";
 
 export * from "./auth-schema";
@@ -123,6 +134,52 @@ export const cardReviews = pgTable(
 );
 
 /**
+ * Spaced-repetition state, one row per card. Kept separate from `cards` so
+ * deleting the row (or a fresh card) naturally starts from a clean schedule.
+ */
+export const cardSchedules = pgTable(
+  "card_schedules",
+  {
+    cardId: text("card_id")
+      .primaryKey()
+      .references(() => cards.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    ease: doublePrecision("ease").notNull().default(2.5),
+    intervalDays: integer("interval_days").notNull().default(0),
+    repetitions: integer("repetitions").notNull().default(0),
+    lapses: integer("lapses").notNull().default(0),
+    dueAt: timestamp("due_at", { withTimezone: true }).notNull().defaultNow(),
+    lastReviewedAt: timestamp("last_reviewed_at", { withTimezone: true }),
+    lastRating: text("last_rating").$type<ReviewRating>(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index("card_schedules_user_due_idx").on(table.userId, table.dueAt)],
+);
+
+/**
+ * One generated challenge per student per local day. The items are stored so
+ * a refresh keeps the same questions and progress can resume cleanly.
+ */
+export const dailyChallenges = pgTable(
+  "daily_challenges",
+  {
+    id: id(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    day: text("day").notNull(), // YYYY-MM-DD in the student's timezone
+    items: jsonb("items").$type<DailyChallengeItem[]>().notNull(),
+    total: integer("total").notNull(),
+    correct: integer("correct").notNull().default(0),
+    completedAt: timestamp("completed_at", { withTimezone: true }),
+    createdAt: createdAt(),
+  },
+  (table) => [uniqueIndex("daily_challenges_user_day_idx").on(table.userId, table.day)],
+);
+
+/**
  * One row per day a student studied. The streak is derived from these rows,
  * so it can never drift out of sync the way a stored counter would.
  */
@@ -159,4 +216,6 @@ export type Course = typeof courses.$inferSelect;
 export type Assignment = typeof assignments.$inferSelect;
 export type Deck = typeof decks.$inferSelect;
 export type Card = typeof cards.$inferSelect;
+export type CardSchedule = typeof cardSchedules.$inferSelect;
+export type DailyChallenge = typeof dailyChallenges.$inferSelect;
 export type QuizAttempt = typeof quizAttempts.$inferSelect;

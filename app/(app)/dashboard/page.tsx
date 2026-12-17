@@ -9,8 +9,10 @@ import {
 } from "lucide-react";
 import { AssignmentForm } from "@/components/assignment-form";
 import { AssignmentList } from "@/components/assignment-list";
+import { DailyChallengeCard } from "@/components/daily-challenge-card";
 import { DailyGoalCard } from "@/components/daily-goal-card";
 import { StreakCard } from "@/components/streak-card";
+import { getDailyChallengeOverview } from "@/lib/daily-challenge";
 import { db } from "@/lib/db";
 import { assignments, cardReviews, courses, quizAttempts, studyDays } from "@/lib/db/schema";
 import { dayKey, dueBucket } from "@/lib/date";
@@ -51,47 +53,56 @@ export default async function DashboardPage() {
     timeZone,
   }).format(new Date());
 
-  const [open, doneCount, courseRows, dayRows, reviewsToday, quizzesToday, doneToday] =
-    await Promise.all([
-      db
-        .select()
-        .from(assignments)
-        .where(sql`${assignments.userId} = ${user.id} and ${assignments.completedAt} is null`)
-        .orderBy(sql`${assignments.dueAt} is null`, asc(assignments.dueAt)),
-      db
-        .select({ value: sql<number>`count(*)` })
-        .from(assignments)
-        .where(sql`${assignments.userId} = ${user.id} and ${assignments.completedAt} is not null`),
-      db.select().from(courses).where(eq(courses.userId, user.id)).orderBy(asc(courses.name)),
-      db.select({ day: studyDays.day }).from(studyDays).where(eq(studyDays.userId, user.id)),
-      db
-        .select({ value: sql<number>`count(*)` })
-        .from(cardReviews)
-        .where(
-          and(
-            eq(cardReviews.userId, user.id),
-            sql`(${cardReviews.reviewedAt} AT TIME ZONE ${timeZone})::date = ${today}::date`,
-          ),
+  const [
+    open,
+    doneCount,
+    courseRows,
+    dayRows,
+    reviewsToday,
+    quizzesToday,
+    doneToday,
+    dailyChallenge,
+  ] = await Promise.all([
+    db
+      .select()
+      .from(assignments)
+      .where(sql`${assignments.userId} = ${user.id} and ${assignments.completedAt} is null`)
+      .orderBy(sql`${assignments.dueAt} is null`, asc(assignments.dueAt)),
+    db
+      .select({ value: sql<number>`count(*)` })
+      .from(assignments)
+      .where(sql`${assignments.userId} = ${user.id} and ${assignments.completedAt} is not null`),
+    db.select().from(courses).where(eq(courses.userId, user.id)).orderBy(asc(courses.name)),
+    db.select({ day: studyDays.day }).from(studyDays).where(eq(studyDays.userId, user.id)),
+    db
+      .select({ value: sql<number>`count(*)` })
+      .from(cardReviews)
+      .where(
+        and(
+          eq(cardReviews.userId, user.id),
+          sql`(${cardReviews.reviewedAt} AT TIME ZONE ${timeZone})::date = ${today}::date`,
         ),
-      db
-        .select({ value: sql<number>`count(*)` })
-        .from(quizAttempts)
-        .where(
-          and(
-            eq(quizAttempts.userId, user.id),
-            sql`(${quizAttempts.createdAt} AT TIME ZONE ${timeZone})::date = ${today}::date`,
-          ),
+      ),
+    db
+      .select({ value: sql<number>`count(*)` })
+      .from(quizAttempts)
+      .where(
+        and(
+          eq(quizAttempts.userId, user.id),
+          sql`(${quizAttempts.createdAt} AT TIME ZONE ${timeZone})::date = ${today}::date`,
         ),
-      db
-        .select({ value: sql<number>`count(*)` })
-        .from(assignments)
-        .where(
-          and(
-            eq(assignments.userId, user.id),
-            sql`(${assignments.completedAt} AT TIME ZONE ${timeZone})::date = ${today}::date`,
-          ),
+      ),
+    db
+      .select({ value: sql<number>`count(*)` })
+      .from(assignments)
+      .where(
+        and(
+          eq(assignments.userId, user.id),
+          sql`(${assignments.completedAt} AT TIME ZONE ${timeZone})::date = ${today}::date`,
         ),
-    ]);
+      ),
+    getDailyChallengeOverview(user.id, timeZone),
+  ]);
 
   const streak = summarizeStreak(
     dayRows.map((row) => row.day),
@@ -149,6 +160,8 @@ export default async function DashboardPage() {
           )}
         </div>
       </section>
+
+      <DailyChallengeCard overview={dailyChallenge} />
 
       <div className="grid gap-4 sm:grid-cols-2">
         <DailyGoalCard goal={goal} breakdown={{ reviews, quizzes, tasks }} />

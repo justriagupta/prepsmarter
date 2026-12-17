@@ -1,6 +1,6 @@
 "use server";
 
-import { and, eq } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { AiError, generateFlashcards, type GeneratedCard, type GenerationMode, type GenerationResult } from "@/lib/ai";
 import { decryptToken, encryptToken } from "@/lib/canvas-crypto";
@@ -19,8 +19,10 @@ import {
   assignments,
   canvasAccounts,
   cardReviews,
+  cardSchedules,
   cards,
   courses,
+  dailyChallenges,
   decks,
   quizAttempts,
   studyDays,
@@ -28,6 +30,7 @@ import {
 } from "@/lib/db/schema";
 import { dayKey } from "@/lib/date";
 import { requireUser } from "@/lib/session";
+import { nextSchedule } from "@/lib/srs";
 import { requestTimeZone } from "@/lib/timezone";
 
 import { COURSE_COLORS } from "@/lib/colors";
@@ -216,8 +219,69 @@ export async function recordReview(cardId: string, rating: ReviewRating) {
     .limit(1);
   if (!owned) return;
 
+  const [previous] = await db
+    .select({
+      ease: cardSchedules.ease,
+      intervalDays: cardSchedules.intervalDays,
+      repetitions: cardSchedules.repetitions,
+      lapses: cardSchedules.lapses,
+      dueAt: cardSchedules.dueAt,
+    })
+    .from(cardSchedules)
+    .where(eq(cardSchedules.cardId, cardId))
+    .limit(1);
+
+  const now = new Date();
+  const next = nextSchedule(previous ?? null, rating, now);
+  const scheduleValues = {
+    ease: next.ease,
+    intervalDays: next.intervalDays,
+    repetitions: next.repetitions,
+    lapses: next.lapses,
+    dueAt: next.dueAt,
+    lastReviewedAt: now,
+    lastRating: rating,
+    updatedAt: now,
+  };
+
+  await db
+    .insert(cardSchedules)
+    .values({ cardId, userId: user.id, ...scheduleValues })
+    .onConflictDoUpdate({
+      target: cardSchedules.cardId,
+      set: scheduleValues,
+    });
+
   await db.insert(cardReviews).values({ cardId, userId: user.id, rating });
   await logStudyDay(user.id);
+}
+
+export async function completeDailyChallenge(input: { total: number; correct: number }) {
+  const user = await requireUser();
+  const total = Math.max(0, Math.round(Number(input.total) || 0));
+  const correct = Math.min(total, Math.max(0, Math.round(Number(input.correct) || 0)));
+  if (total <= 0) return;
+
+  const timeZone = await requestTimeZone();
+  const day = dayKey(new Date(), timeZone);
+  const [existing] = await db
+    .select({ id: dailyChallenges.id })
+    .from(dailyChallenges)
+    .where(and(eq(dailyChallenges.userId, user.id), eq(dailyChallenges.day, day)))
+    .limit(1);
+  if (!existing) return;
+
+  // Keep the first completed score for the day; a retry of the same request
+  // should not overwrite it with a worse or duplicate result.
+  await db
+    .update(dailyChallenges)
+    .set({ total, correct, completedAt: new Date() })
+    .where(and(eq(dailyChallenges.id, existing.id), isNull(dailyChallenges.completedAt)));
+
+  await logStudyDay(user.id);
+  revalidatePath("/challenge");
+  revalidatePath("/dashboard");
+  revalidatePath("/flashcards");
 }
 
 export async function recordQuizAttempt(deckId: string, total: number, correct: number) {
