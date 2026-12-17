@@ -5,9 +5,9 @@ import type { Assignment, Course } from "@/lib/db/schema";
 import { dueBucket, dueLabel } from "@/lib/date";
 
 const BADGE_STYLES = {
-  overdue: "bg-rose-50 text-rose-700 border-rose-200",
-  today: "bg-amber-50 text-amber-700 border-amber-200",
-  soon: "bg-sky-50 text-sky-700 border-sky-200",
+  overdue: "bg-danger-soft text-danger border-danger/25",
+  today: "bg-[#f6ebe0] text-bark border-clay/30",
+  soon: "bg-forest/10 text-forest border-forest/20",
   later: "bg-stone-50 text-stone-600 border-stone-200",
   none: "bg-stone-50 text-stone-400 border-stone-200",
 } as const;
@@ -55,8 +55,8 @@ export function AssignmentList({
                 aria-label={done ? "Mark as not done" : "Mark as done"}
                 className={`grid size-5 shrink-0 place-items-center rounded-full border-2 transition-colors ${
                   done
-                    ? "border-indigo-600 bg-indigo-600 text-white"
-                    : "border-stone-300 text-transparent hover:border-indigo-500"
+                    ? "border-forest bg-forest text-white"
+                    : "border-stone-300 text-transparent hover:border-forest"
                 }`}
               >
                 <Check className="size-3" strokeWidth={3} />
@@ -75,7 +75,7 @@ export function AssignmentList({
                     target="_blank"
                     rel="noreferrer"
                     title="Open in Canvas"
-                    className="inline-flex max-w-full items-center gap-1 align-bottom hover:text-indigo-600 hover:underline"
+                    className="inline-flex max-w-full items-center gap-1 align-bottom hover:text-forest hover:underline"
                   >
                     <span className="truncate">{assignment.title}</span>
                     <ExternalLink className="size-3 shrink-0 text-stone-300" />
@@ -99,7 +99,7 @@ export function AssignmentList({
                 <button
                   type="submit"
                   aria-label="Delete assignment"
-                  className="rounded-md p-1.5 text-stone-300 transition-opacity hover:bg-rose-50 hover:text-rose-600 sm:opacity-0 sm:group-hover:opacity-100"
+                  className="rounded-md p-1.5 text-stone-300 transition-opacity hover:bg-danger-soft hover:text-danger sm:opacity-0 sm:group-hover:opacity-100"
                 >
                   <Trash2 className="size-3.5" />
                 </button>

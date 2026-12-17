@@ -151,11 +151,11 @@ export function QuizRunner({
 
     const badge =
       percent === 100
-        ? { icon: Trophy, label: "Perfect score", className: "from-amber-400 to-orange-500" }
+        ? { icon: Trophy, label: "Perfect score", className: "from-bark to-clay" }
         : percent >= 90
-          ? { icon: Sparkles, label: "Excellent", className: "from-violet-500 to-fuchsia-500" }
+          ? { icon: Sparkles, label: "Excellent", className: "from-forest to-success" }
           : percent >= 70
-            ? { icon: Flame, label: "Solid work", className: "from-emerald-500 to-teal-500" }
+            ? { icon: Flame, label: "Solid work", className: "from-moss to-olive" }
             : { icon: Target, label: "Keep going", className: "from-stone-400 to-stone-500" };
 
     const message =
@@ -172,8 +172,8 @@ export function QuizRunner({
     return (
       <div className="anim-slide-up mx-auto flex min-h-[calc(100dvh-4rem)] w-full max-w-xl items-center">
         <div className="relative w-full overflow-hidden rounded-3xl border border-stone-200 bg-white p-8 text-center shadow-sm">
-          <div className="pointer-events-none absolute -left-16 -top-20 size-56 rounded-full bg-indigo-200/40 blur-3xl" />
-          <div className="pointer-events-none absolute -bottom-24 -right-16 size-56 rounded-full bg-fuchsia-200/40 blur-3xl" />
+          <div className="pointer-events-none absolute -left-16 -top-20 size-56 rounded-full bg-sage/40 blur-3xl" />
+          <div className="pointer-events-none absolute -bottom-24 -right-16 size-56 rounded-full bg-clay/10 blur-3xl" />
 
           <div className="relative">
             <p className="text-xs font-medium uppercase tracking-wider text-stone-400">
@@ -184,9 +184,9 @@ export function QuizRunner({
               <svg viewBox="0 0 120 120" className="size-full -rotate-90">
                 <defs>
                   <linearGradient id="quiz-ring" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stopColor="#6366f1" />
-                    <stop offset="50%" stopColor="#8b5cf6" />
-                    <stop offset="100%" stopColor="#ec4899" />
+                    <stop offset="0%" stopColor="#1f6f54" />
+                    <stop offset="55%" stopColor="#2f7d5c" />
+                    <stop offset="100%" stopColor="#656d4a" />
                   </linearGradient>
                 </defs>
                 <circle
@@ -194,7 +194,7 @@ export function QuizRunner({
                   cy="60"
                   r={radius}
                   fill="none"
-                  stroke="#f5f5f4"
+                  stroke="#e2d9c6"
                   strokeWidth="11"
                 />
                 <circle
@@ -238,19 +238,19 @@ export function QuizRunner({
 
             <div className="mt-5 flex flex-wrap items-center justify-center gap-2 text-xs">
               {isNewBest && (
-                <span className="anim-pop inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 font-semibold text-emerald-700">
+                <span className="anim-pop inline-flex items-center gap-1 rounded-full border border-success/25 bg-success-soft px-2.5 py-1 font-semibold text-success">
                   <Sparkles className="size-3.5" />
                   {previousBest === null ? "First score recorded" : "New personal best"}
                 </span>
               )}
               {!isNewBest && previousBest !== null && (
                 <span className="inline-flex items-center gap-1 rounded-full border border-stone-200 bg-stone-50 px-2.5 py-1 font-medium text-stone-600">
-                  <Trophy className="size-3.5 text-amber-500" />
+                  <Trophy className="size-3.5 text-bark" />
                   Personal best: {previousBest}%
                 </span>
               )}
               {bestCombo >= 2 && (
-                <span className="inline-flex items-center gap-1 rounded-full border border-orange-200 bg-orange-50 px-2.5 py-1 font-medium text-orange-700">
+                <span className="inline-flex items-center gap-1 rounded-full border border-clay/30 bg-[#f6ebe0] px-2.5 py-1 font-medium text-bark">
                   <Zap className="size-3.5" />
                   Best run: {bestCombo} in a row
                 </span>
@@ -298,7 +298,7 @@ export function QuizRunner({
           {combo >= 2 && (
             <span
               key={combo}
-              className="anim-pop inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-orange-500 to-amber-500 px-2.5 py-1 text-[11px] font-bold text-white shadow-sm shadow-orange-500/30"
+              className="anim-pop inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-clay to-bark px-2.5 py-1 text-[11px] font-bold text-white shadow-sm shadow-clay/25"
             >
               <Zap className="size-3.5" />
               {combo} in a row
@@ -320,7 +320,7 @@ export function QuizRunner({
 
       <div className="h-2 overflow-hidden rounded-full bg-stone-200">
         <div
-          className="h-full rounded-full bg-gradient-to-r from-indigo-500 via-violet-500 to-fuchsia-500 transition-all duration-500 ease-out"
+          className="h-full rounded-full bg-forest transition-all duration-500 ease-out"
           style={{ width: `${progress}%` }}
         />
       </div>
@@ -350,19 +350,19 @@ export function QuizRunner({
             const correct = option === question.answer;
 
             const state = !revealed
-              ? "border-stone-200 bg-white hover:-translate-y-0.5 hover:border-indigo-300 hover:bg-indigo-50/40 hover:shadow-sm active:translate-y-0"
+              ? "border-stone-200 bg-white hover:-translate-y-0.5 hover:border-forest/40 hover:bg-sage/25 hover:shadow-sm active:translate-y-0"
               : correct
-                ? "border-emerald-400 bg-emerald-50 text-emerald-900 shadow-sm shadow-emerald-100"
+                ? "border-success/60 bg-success-soft text-ink shadow-sm shadow-success/10"
                 : chosen
-                  ? "anim-shake border-rose-400 bg-rose-50 text-rose-900"
+                  ? "anim-shake border-danger/60 bg-danger-soft text-danger"
                   : "border-stone-200 bg-white/60 text-stone-400 opacity-60";
 
             const badge = !revealed
-              ? "border-stone-200 bg-stone-50 text-stone-500 group-hover:border-indigo-300 group-hover:bg-white group-hover:text-indigo-600"
+              ? "border-stone-200 bg-stone-50 text-stone-500 group-hover:border-forest/40 group-hover:bg-white group-hover:text-forest"
               : correct
-                ? "border-emerald-400 bg-emerald-500 text-white"
+                ? "border-success bg-success text-white"
                 : chosen
-                  ? "border-rose-400 bg-rose-500 text-white"
+                  ? "border-danger bg-danger text-white"
                   : "border-stone-200 bg-stone-50 text-stone-400";
 
             return (
@@ -381,10 +381,10 @@ export function QuizRunner({
                 </span>
                 <span className="min-w-0 flex-1 whitespace-pre-wrap">{option}</span>
                 {revealed && correct && (
-                  <Check className="anim-check size-5 shrink-0 text-emerald-600" />
+                  <Check className="anim-check size-5 shrink-0 text-success" />
                 )}
                 {revealed && chosen && !correct && (
-                  <X className="anim-check size-5 shrink-0 text-rose-500" />
+                  <X className="anim-check size-5 shrink-0 text-danger" />
                 )}
               </button>
             );
@@ -395,7 +395,7 @@ export function QuizRunner({
           <div className="anim-rise mt-5 flex items-center justify-between gap-3">
             <p
               className={`text-sm font-medium ${
-                isCorrect ? "text-emerald-700" : "text-rose-700"
+                isCorrect ? "text-success" : "text-danger"
               }`}
             >
               {isCorrect

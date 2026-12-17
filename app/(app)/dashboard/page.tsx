@@ -129,14 +129,14 @@ export default async function DashboardPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-600 p-6 text-white shadow-xl shadow-indigo-600/20 sm:p-7">
+      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-forest via-[#255b49] to-olive p-6 text-white shadow-xl shadow-forest/20 sm:p-7">
         <div className="pointer-events-none absolute -right-12 -top-16 size-56 rounded-full bg-white/10 blur-2xl" />
-        <div className="pointer-events-none absolute -bottom-28 left-8 size-60 rounded-full bg-fuchsia-400/20 blur-3xl" />
-        <p className="text-sm text-indigo-100">{dateLabel}</p>
+        <div className="pointer-events-none absolute -bottom-28 left-8 size-60 rounded-full bg-sage/20 blur-3xl" />
+        <p className="text-sm text-white/75">{dateLabel}</p>
         <h1 className="mt-0.5 text-2xl font-semibold tracking-tight sm:text-3xl">
           {greeting(timeZone)}, {firstName(user.name)}
         </h1>
-        <p className="mt-1.5 max-w-xl text-sm text-indigo-100">
+        <p className="mt-1.5 max-w-xl text-sm text-white/80">
           {needsAttention.length > 0
             ? `${needsAttention.length} thing${needsAttention.length === 1 ? "" : "s"} needs your attention today.`
             : goal.complete
@@ -147,14 +147,14 @@ export default async function DashboardPage() {
         </p>
         <div className="mt-4 flex flex-wrap gap-2 text-xs font-medium">
           <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-3 py-1 backdrop-blur">
-            <Flame className="size-3.5 text-amber-300" />
+            <Flame className="size-3.5 text-[#e5c9a5]" />
             {streak.current} day streak
           </span>
           <span className="rounded-full bg-white/15 px-3 py-1 backdrop-blur">
             {open.length} open
           </span>
           {buckets.overdue > 0 && (
-            <span className="rounded-full bg-rose-500/30 px-3 py-1 backdrop-blur">
+            <span className="rounded-full bg-danger/40 px-3 py-1 backdrop-blur">
               {buckets.overdue} overdue
             </span>
           )}
@@ -173,7 +173,7 @@ export default async function DashboardPage() {
           <section className="rounded-2xl border border-stone-200 bg-white p-5">
             <div className="flex items-center justify-between">
               <h2 className="flex items-center gap-2 whitespace-nowrap text-sm font-semibold">
-                <span className="grid size-7 place-items-center rounded-lg bg-sky-50 text-sky-600">
+                <span className="grid size-7 place-items-center rounded-lg bg-clay/10 text-clay">
                   <CalendarClock className="size-4" />
                 </span>
                 Needs attention
@@ -198,7 +198,7 @@ export default async function DashboardPage() {
 
           <section className="rounded-2xl border border-stone-200 bg-white p-5">
             <h2 className="flex items-center gap-2 text-sm font-semibold">
-              <span className="grid size-7 place-items-center rounded-lg bg-amber-50 text-amber-600">
+              <span className="grid size-7 place-items-center rounded-lg bg-bark/10 text-bark">
                 <ListChecks className="size-4" />
               </span>
               Coming up
@@ -214,7 +214,7 @@ export default async function DashboardPage() {
 
           <section className="rounded-2xl border border-stone-200 bg-white p-5">
             <h2 className="flex items-center gap-2 text-sm font-semibold">
-              <span className="grid size-7 place-items-center rounded-lg bg-violet-50 text-violet-600">
+              <span className="grid size-7 place-items-center rounded-lg bg-forest/10 text-forest">
                 <BookOpenCheck className="size-4" />
               </span>
               Quick add
@@ -234,35 +234,35 @@ export default async function DashboardPage() {
               This semester
             </p>
             <dl className="mt-3 grid grid-cols-2 gap-2">
-              <div className="rounded-xl bg-sky-50 p-2.5">
-                <dt className="text-[11px] font-medium text-sky-700/70">Open</dt>
-                <dd className="text-lg font-semibold tabular-nums text-sky-700">{open.length}</dd>
+              <div className="rounded-xl bg-forest/10 p-2.5">
+                <dt className="text-[11px] font-medium text-forest/75">Open</dt>
+                <dd className="text-lg font-semibold tabular-nums text-forest">{open.length}</dd>
               </div>
-              <div className="rounded-xl bg-emerald-50 p-2.5">
-                <dt className="text-[11px] font-medium text-emerald-700/70">Completed</dt>
-                <dd className="text-lg font-semibold tabular-nums text-emerald-700">{totalDone}</dd>
+              <div className="rounded-xl bg-success-soft p-2.5">
+                <dt className="text-[11px] font-medium text-success/75">Completed</dt>
+                <dd className="text-lg font-semibold tabular-nums text-success">{totalDone}</dd>
               </div>
-              <div className="rounded-xl bg-rose-50 p-2.5">
-                <dt className="text-[11px] font-medium text-rose-700/70">Overdue</dt>
-                <dd className="text-lg font-semibold tabular-nums text-rose-700">{buckets.overdue}</dd>
+              <div className="rounded-xl bg-danger-soft p-2.5">
+                <dt className="text-[11px] font-medium text-danger/75">Overdue</dt>
+                <dd className="text-lg font-semibold tabular-nums text-danger">{buckets.overdue}</dd>
               </div>
-              <div className="rounded-xl bg-violet-50 p-2.5">
-                <dt className="text-[11px] font-medium text-violet-700/70">Courses</dt>
-                <dd className="text-lg font-semibold tabular-nums text-violet-700">{courseRows.length}</dd>
+              <div className="rounded-xl bg-sage/35 p-2.5">
+                <dt className="text-[11px] font-medium text-moss/80">Courses</dt>
+                <dd className="text-lg font-semibold tabular-nums text-moss">{courseRows.length}</dd>
               </div>
             </dl>
           </div>
 
-          <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-violet-600 to-indigo-600 p-4 text-white shadow-lg shadow-indigo-600/20">
+          <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-bark to-clay p-4 text-white shadow-lg shadow-bark/20">
             <div className="pointer-events-none absolute -right-6 -top-10 size-28 rounded-full bg-white/10 blur-xl" />
             <p className="text-sm font-semibold">Remember more</p>
-            <p className="mt-1 text-xs leading-relaxed text-indigo-100">
+            <p className="mt-1 text-xs leading-relaxed text-white/80">
               Reviewing cards for a few minutes is enough to keep your streak and push
               old material back into memory.
             </p>
             <Link
               href="/flashcards"
-              className="mt-3 inline-flex h-8 items-center gap-1.5 rounded-lg bg-white px-3 text-xs font-semibold text-indigo-700 transition-colors hover:bg-indigo-50"
+              className="mt-3 inline-flex h-8 items-center gap-1.5 rounded-lg bg-white px-3 text-xs font-semibold text-bark transition-colors hover:bg-paper"
             >
               Open flashcards
               <ArrowRight className="size-3.5" />

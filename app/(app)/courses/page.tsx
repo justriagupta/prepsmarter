@@ -40,8 +40,8 @@ export default async function CoursesPage() {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <div className="min-w-0 lg:col-span-2">
           {courseRows.length === 0 ? (
-            <div className="rounded-2xl border border-stone-200 bg-white p-10 text-center">
-              <span className="mx-auto grid size-12 place-items-center rounded-2xl bg-gradient-to-br from-indigo-100 to-fuchsia-100 text-indigo-600">
+            <div className="rounded-2xl border border-line bg-white p-10 text-center">
+              <span className="mx-auto grid size-12 place-items-center rounded-2xl bg-forest/10 text-forest ring-1 ring-forest/15">
                 <GraduationCap className="size-6" />
               </span>
               <p className="mt-3 text-sm font-medium">No courses yet</p>
@@ -60,7 +60,7 @@ export default async function CoursesPage() {
                   <li key={course.id}>
                     <Link
                       href={`/courses/${course.id}`}
-                      className={`group relative flex h-full flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white p-4 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-stone-200/60 ${c.cardHover}`}
+                      className={`group relative flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-white p-4 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-stone-200/60 ${c.cardHover}`}
                     >
                       <span className={`absolute inset-x-0 top-0 h-1 ${c.bar}`} aria-hidden />
 
@@ -96,7 +96,7 @@ export default async function CoursesPage() {
           )}
         </div>
 
-        <section className="h-fit min-w-0 rounded-2xl border border-stone-200 bg-white p-4">
+        <section className="h-fit min-w-0 rounded-2xl border border-line bg-white p-4">
           <h2 className="text-sm font-semibold">Add a course</h2>
           <p className="mt-0.5 text-xs text-stone-500">
             Pick any of the 13 colors so you can spot it at a glance.

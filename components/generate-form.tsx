@@ -102,17 +102,17 @@ export function GenerateForm({
   return (
     <div className="flex flex-col gap-6">
       {!configured && (
-        <div className="rounded-2xl border border-amber-200 bg-gradient-to-br from-amber-50 via-white to-white p-4">
-          <p className="flex items-center gap-2 text-sm font-semibold text-amber-900">
-            <Lightbulb className="size-4 text-amber-500" />
+        <div className="rounded-2xl border border-clay/30 bg-gradient-to-br from-[#f6ebe0] via-white to-white p-4">
+          <p className="flex items-center gap-2 text-sm font-semibold text-bark">
+            <Lightbulb className="size-4 text-clay" />
             Connect an AI provider to enable generation
           </p>
-          <p className="mt-1 text-xs leading-relaxed text-amber-800/80">
-            Add one of these to <code className="rounded bg-amber-100 px-1">.env.local</code> and
+          <p className="mt-1 text-xs leading-relaxed text-bark/80">
+            Add one of these to <code className="rounded bg-clay/15 px-1 text-bark">.env.local</code> and
             restart the dev server. Works with OpenRouter, OpenAI, Anthropic, or any
             OpenAI-compatible local server such as Ollama or LM Studio.
           </p>
-          <pre className="mt-2 overflow-x-auto rounded-lg bg-amber-950/90 px-3 py-2 text-[11px] leading-relaxed text-amber-50">
+          <pre className="mt-2 overflow-x-auto rounded-lg bg-olive px-3 py-2 text-[11px] leading-relaxed text-paper">
 {`# OpenRouter
 AI_API_KEY=sk-or-v1-...
 AI_BASE_URL=https://openrouter.ai/api/v1
@@ -169,7 +169,7 @@ ANTHROPIC_API_KEY=sk-ant-...`}
                   ? "Paste lecture notes, a textbook section, or vocab…\n\nExample:\nPhotosynthesis — process plants use to convert light energy into chemical energy. Occurs in chloroplasts. Light reactions happen in the thylakoid membrane; the Calvin cycle happens in the stroma."
                   : "Example: I have a Spanish 2 midterm on the preterite vs imperfect tense. I want to learn when to use each, the regular endings, and the common irregular verbs, with example sentences."
               }
-              className="w-full resize-y rounded-xl border border-stone-300 bg-white px-3.5 py-3 text-sm leading-relaxed outline-none placeholder:text-stone-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+              className="w-full resize-y rounded-xl border border-stone-300 bg-white px-3.5 py-3 text-sm leading-relaxed outline-none placeholder:text-stone-400 focus:border-forest focus:ring-2 focus:ring-forest/15"
             />
           </label>
           <div className="mt-1 flex items-center justify-between gap-2 text-[11px] text-stone-400">
@@ -178,7 +178,7 @@ ANTHROPIC_API_KEY=sk-ant-...`}
                 ? "Messy notes are fine — the AI will sort out what matters."
                 : "Be specific about the level and what you want covered."}
             </span>
-            <span className={`tabular-nums ${tooLong ? "text-rose-600" : ""}`}>
+            <span className={`tabular-nums ${tooLong ? "text-danger" : ""}`}>
               {text.length.toLocaleString()} / {MAX_NOTES_CHARS.toLocaleString()}
             </span>
           </div>
@@ -194,7 +194,7 @@ ANTHROPIC_API_KEY=sk-ant-...`}
                     onClick={() => setCount(value)}
                     className={`rounded-lg py-1.5 text-xs font-semibold transition-colors ${
                       count === value
-                        ? "bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-sm"
+                        ? "bg-forest text-white shadow-sm"
                         : "text-stone-500 hover:text-stone-800"
                     }`}
                   >
@@ -210,7 +210,7 @@ ANTHROPIC_API_KEY=sk-ant-...`}
                 <select
                   value={target}
                   onChange={(event) => setTarget(event.target.value)}
-                  className="h-9 w-full min-w-0 rounded-lg border border-stone-300 bg-white px-2.5 text-sm text-stone-700 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+                  className="h-9 w-full min-w-0 rounded-lg border border-stone-300 bg-white px-2.5 text-sm text-stone-700 outline-none focus:border-forest focus:ring-2 focus:ring-forest/15"
                 >
                   <option value="new">A new deck</option>
                   {decks.map((deck) => (
@@ -230,12 +230,12 @@ ANTHROPIC_API_KEY=sk-ant-...`}
                 onChange={(event) => setDeckName(event.target.value)}
                 maxLength={120}
                 placeholder="Deck name (AI will suggest one)"
-                className="h-9 w-full min-w-0 rounded-lg border border-stone-300 bg-white px-3 text-sm outline-none placeholder:text-stone-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+                className="h-9 w-full min-w-0 rounded-lg border border-stone-300 bg-white px-3 text-sm outline-none placeholder:text-stone-400 focus:border-forest focus:ring-2 focus:ring-forest/15"
               />
               <select
                 value={courseId}
                 onChange={(event) => setCourseId(event.target.value)}
-                className="h-9 w-full min-w-0 rounded-lg border border-stone-300 bg-white px-2.5 text-sm text-stone-700 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+                className="h-9 w-full min-w-0 rounded-lg border border-stone-300 bg-white px-2.5 text-sm text-stone-700 outline-none focus:border-forest focus:ring-2 focus:ring-forest/15"
               >
                 <option value="">No course</option>
                 {courses.map((course) => (
@@ -252,7 +252,7 @@ ANTHROPIC_API_KEY=sk-ant-...`}
           )}
 
           {error && (
-            <p className="mt-4 rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700">{error}</p>
+            <p className="mt-4 rounded-lg bg-danger-soft px-3 py-2 text-sm text-danger">{error}</p>
           )}
 
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
@@ -265,7 +265,7 @@ ANTHROPIC_API_KEY=sk-ant-...`}
               type="button"
               onClick={generate}
               disabled={!configured || generating || tooShort || tooLong}
-              className="inline-flex h-10 items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 px-4 text-sm font-medium text-white shadow-lg shadow-indigo-600/20 transition-all hover:-translate-y-0.5 hover:shadow-xl hover:shadow-indigo-600/25 disabled:cursor-not-allowed disabled:from-stone-300 disabled:via-stone-300 disabled:to-stone-300 disabled:shadow-none"
+              className="inline-flex h-10 items-center gap-2 rounded-xl bg-forest px-4 text-sm font-medium text-white shadow-lg shadow-forest/20 transition-all hover:-translate-y-0.5 hover:bg-forest-dark hover:shadow-xl hover:shadow-forest/25 disabled:cursor-not-allowed disabled:bg-sage disabled:shadow-none"
             >
               {generating ? <Loader2 className="size-4 animate-spin" /> : <Sparkles className="size-4" />}
               {generating ? "Generating…" : `Generate ${count} cards`}
@@ -274,12 +274,12 @@ ANTHROPIC_API_KEY=sk-ant-...`}
         </section>
 
         <aside className="flex h-fit min-w-0 flex-col gap-4">
-          <div className="rounded-2xl border border-indigo-200 bg-gradient-to-br from-indigo-50 via-white to-fuchsia-50 p-4">
-            <p className="flex items-center gap-2 text-sm font-semibold text-indigo-900">
-              <Sparkles className="size-4 text-indigo-500" />
+          <div className="rounded-2xl border border-forest/20 bg-gradient-to-br from-forest/5 via-white to-sage/25 p-4">
+            <p className="flex items-center gap-2 text-sm font-semibold text-olive">
+              <Sparkles className="size-4 text-forest" />
               What makes good cards
             </p>
-            <ul className="mt-2 space-y-2 text-xs leading-relaxed text-indigo-900/80">
+            <ul className="mt-2 space-y-2 text-xs leading-relaxed text-stone-600">
               <li>• Paste the whole page — messy formatting is fine.</li>
               <li>• One deck per lecture or chapter keeps review focused.</li>
               <li>• Pick 10–15 cards for a quick session; 20+ for exam prep.</li>
@@ -316,7 +316,7 @@ ANTHROPIC_API_KEY=sk-ant-...`}
                 Edit or remove anything before saving. AI can make mistakes.
               </p>
             </div>
-            <span className="rounded-full border border-violet-200 bg-violet-50 px-2.5 py-1 text-xs font-semibold text-violet-700">
+            <span className="rounded-full border border-forest/25 bg-forest/10 px-2.5 py-1 text-xs font-semibold text-forest">
               {target === "new" ? deckName || "New deck" : "Adding to existing deck"}
             </span>
           </div>
@@ -341,7 +341,7 @@ ANTHROPIC_API_KEY=sk-ant-...`}
                   }
                   rows={2}
                   aria-label={`Card ${index + 1} front`}
-                  className="min-w-0 flex-1 resize-none rounded-lg border border-stone-300 bg-white px-2.5 py-2 text-sm font-medium outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+                  className="min-w-0 flex-1 resize-none rounded-lg border border-stone-300 bg-white px-2.5 py-2 text-sm font-medium outline-none focus:border-forest focus:ring-2 focus:ring-forest/15"
                 />
                 <textarea
                   value={card.back}
@@ -354,13 +354,13 @@ ANTHROPIC_API_KEY=sk-ant-...`}
                   }
                   rows={2}
                   aria-label={`Card ${index + 1} back`}
-                  className="min-w-0 flex-1 resize-none rounded-lg border border-stone-300 bg-white px-2.5 py-2 text-sm text-stone-600 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+                  className="min-w-0 flex-1 resize-none rounded-lg border border-stone-300 bg-white px-2.5 py-2 text-sm text-stone-600 outline-none focus:border-forest focus:ring-2 focus:ring-forest/15"
                 />
                 <button
                   type="button"
                   onClick={() => setCards((prev) => prev.filter((_, i) => i !== index))}
                   aria-label={`Remove card ${index + 1}`}
-                  className="mt-1 rounded-md p-1.5 text-stone-300 transition-colors hover:bg-rose-50 hover:text-rose-600"
+                  className="mt-1 rounded-md p-1.5 text-stone-300 transition-colors hover:bg-danger-soft hover:text-danger"
                 >
                   <Trash2 className="size-3.5" />
                 </button>
@@ -376,7 +376,7 @@ ANTHROPIC_API_KEY=sk-ant-...`}
               type="button"
               onClick={save}
               disabled={saving || validCards.length === 0}
-              className="inline-flex h-10 items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 px-4 text-sm font-medium text-white shadow-lg shadow-emerald-600/20 transition-all hover:-translate-y-0.5 hover:shadow-xl hover:shadow-emerald-600/25 disabled:cursor-not-allowed disabled:from-stone-300 disabled:to-stone-300 disabled:shadow-none"
+              className="inline-flex h-10 items-center gap-2 rounded-xl bg-forest px-4 text-sm font-medium text-white shadow-lg shadow-forest/20 transition-all hover:-translate-y-0.5 hover:bg-forest-dark hover:shadow-xl hover:shadow-forest/25 disabled:cursor-not-allowed disabled:bg-sage disabled:shadow-none"
             >
               {saving ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />}
               {saving ? "Saving…" : `Save ${validCards.length} card${validCards.length === 1 ? "" : "s"}`}

@@ -13,7 +13,7 @@ export function CourseForm() {
         required
         maxLength={80}
         placeholder="Course name, e.g. Organic Chemistry"
-        className="h-9 w-full min-w-0 rounded-lg border border-stone-300 bg-white px-3 text-sm outline-none placeholder:text-stone-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+        className="h-9 w-full min-w-0 rounded-lg border border-stone-300 bg-white px-3 text-sm outline-none placeholder:text-stone-400 focus:border-forest focus:ring-2 focus:ring-forest/15"
       />
 
       <fieldset>
@@ -29,7 +29,7 @@ export function CourseForm() {
                 type="radio"
                 name="color"
                 value={color}
-                defaultChecked={color === "indigo"}
+                defaultChecked={color === "emerald"}
                 className="peer sr-only"
               />
               <span

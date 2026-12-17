@@ -40,14 +40,14 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
   return (
     <div className="flex min-h-dvh flex-col items-center justify-center px-4 py-10">
       <Link href="/" className="mb-8 flex items-center gap-2">
-        <span className="grid size-9 place-items-center rounded-xl bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-500 text-white shadow-lg shadow-indigo-600/25">
+        <span className="grid size-9 place-items-center rounded-xl bg-gradient-to-br from-forest to-moss text-white shadow-lg shadow-forest/20">
           <Flame className="size-5" />
         </span>
         <span className="text-lg font-semibold tracking-tight">PrepSmarter</span>
       </Link>
 
-      <div className="w-full max-w-sm rounded-2xl border border-stone-200 bg-white/90 p-6 shadow-xl shadow-indigo-950/5 backdrop-blur">
-        <h1 className="bg-gradient-to-r from-indigo-700 to-violet-700 bg-clip-text text-xl font-semibold tracking-tight text-transparent">
+      <div className="w-full max-w-sm rounded-2xl border border-line bg-white/90 p-6 shadow-xl shadow-olive/5 backdrop-blur">
+        <h1 className="bg-gradient-to-r from-forest to-moss bg-clip-text text-xl font-semibold tracking-tight text-transparent">
           {isSignup ? "Start your streak" : "Welcome back"}
         </h1>
         <p className="mt-1 text-sm text-stone-500">
@@ -65,7 +65,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
                 required
                 autoComplete="name"
                 placeholder="Alex Rivera"
-                className="h-10 w-full min-w-0 rounded-lg border border-stone-300 bg-white px-3 text-sm font-normal outline-none placeholder:text-stone-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+                className="h-10 w-full min-w-0 rounded-lg border border-stone-300 bg-white px-3 text-sm font-normal outline-none placeholder:text-stone-400 focus:border-forest focus:ring-2 focus:ring-forest/15"
               />
             </label>
           )}
@@ -78,7 +78,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
               required
               autoComplete="email"
               placeholder="you@school.edu"
-              className="h-10 w-full min-w-0 rounded-lg border border-stone-300 bg-white px-3 text-sm font-normal outline-none placeholder:text-stone-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+              className="h-10 w-full min-w-0 rounded-lg border border-stone-300 bg-white px-3 text-sm font-normal outline-none placeholder:text-stone-400 focus:border-forest focus:ring-2 focus:ring-forest/15"
             />
           </label>
 
@@ -91,12 +91,12 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
               minLength={8}
               autoComplete={isSignup ? "new-password" : "current-password"}
               placeholder={isSignup ? "At least 8 characters" : "Your password"}
-              className="h-10 w-full min-w-0 rounded-lg border border-stone-300 bg-white px-3 text-sm font-normal outline-none placeholder:text-stone-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+              className="h-10 w-full min-w-0 rounded-lg border border-stone-300 bg-white px-3 text-sm font-normal outline-none placeholder:text-stone-400 focus:border-forest focus:ring-2 focus:ring-forest/15"
             />
           </label>
 
           {error && (
-            <p className="rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700">{error}</p>
+            <p className="rounded-lg bg-danger-soft px-3 py-2 text-sm text-danger">{error}</p>
           )}
 
           <SubmitButton className="mt-1 w-full" size="md">
@@ -108,14 +108,14 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
           {isSignup ? (
             <>
               Already have an account?{" "}
-              <Link href="/login" className="font-medium text-indigo-600 hover:text-indigo-500">
+              <Link href="/login" className="font-medium text-forest hover:text-forest-dark">
                 Sign in
               </Link>
             </>
           ) : (
             <>
               New here?{" "}
-              <Link href="/signup" className="font-medium text-indigo-600 hover:text-indigo-500">
+              <Link href="/signup" className="font-medium text-forest hover:text-forest-dark">
                 Create an account
               </Link>
             </>

@@ -35,7 +35,7 @@ export default async function FlashcardsPage() {
         </div>
         <Link
           href="/flashcards/generate"
-          className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 px-3.5 text-sm font-medium text-white shadow-sm shadow-indigo-600/25 transition-all hover:-translate-y-0.5 hover:shadow-md hover:shadow-indigo-600/25 sm:w-auto"
+          className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-lg bg-forest px-3.5 text-sm font-medium text-white shadow-sm shadow-forest/20 transition-all hover:-translate-y-0.5 hover:bg-forest-dark hover:shadow-md hover:shadow-forest/20 sm:w-auto"
         >
           <Sparkles className="size-4" />
           Generate with AI
@@ -45,8 +45,8 @@ export default async function FlashcardsPage() {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <div className="min-w-0 lg:col-span-2">
           {deckRows.length === 0 ? (
-            <div className="rounded-2xl border border-stone-200 bg-white p-10 text-center">
-              <span className="mx-auto grid size-12 place-items-center rounded-2xl bg-gradient-to-br from-violet-100 to-fuchsia-100 text-violet-600">
+            <div className="rounded-2xl border border-line bg-white p-10 text-center">
+              <span className="mx-auto grid size-12 place-items-center rounded-2xl bg-forest/10 text-forest ring-1 ring-forest/15">
                 <Layers className="size-6" />
               </span>
               <p className="mt-3 text-sm font-medium">No decks yet</p>
@@ -57,7 +57,7 @@ export default async function FlashcardsPage() {
               <div className="mt-4 flex justify-center gap-2">
                 <Link
                   href="/flashcards/generate"
-                  className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 px-3.5 text-sm font-medium text-white shadow-sm shadow-indigo-600/25 hover:-translate-y-0.5 hover:shadow-md"
+                  className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-forest px-3.5 text-sm font-medium text-white shadow-sm shadow-forest/20 hover:-translate-y-0.5 hover:bg-forest-dark hover:shadow-md"
                 >
                   <Sparkles className="size-4" />
                   Generate from notes
@@ -79,7 +79,7 @@ export default async function FlashcardsPage() {
           )}
         </div>
 
-        <section className="h-fit min-w-0 rounded-2xl border border-stone-200 bg-white p-4">
+        <section className="h-fit min-w-0 rounded-2xl border border-line bg-white p-4">
           <h2 className="text-sm font-semibold">New deck</h2>
           <p className="mt-0.5 text-xs text-stone-500">
             Tip: keep decks small. 10–20 cards is ideal for a quick session.

@@ -19,33 +19,33 @@ const NAV = [
     href: "/dashboard",
     label: "Dashboard",
     icon: LayoutDashboard,
-    iconClass: "text-indigo-500",
-    active: "bg-indigo-50 text-indigo-700",
-    activeText: "text-indigo-600",
+    iconClass: "text-forest",
+    active: "bg-forest/10 text-forest",
+    activeText: "text-forest",
   },
   {
     href: "/assignments",
     label: "Assignments",
     icon: ListChecks,
-    iconClass: "text-sky-500",
-    active: "bg-sky-50 text-sky-700",
-    activeText: "text-sky-600",
+    iconClass: "text-clay",
+    active: "bg-clay/10 text-clay",
+    activeText: "text-clay",
   },
   {
     href: "/courses",
     label: "Courses",
     icon: GraduationCap,
-    iconClass: "text-emerald-500",
-    active: "bg-emerald-50 text-emerald-700",
-    activeText: "text-emerald-600",
+    iconClass: "text-moss",
+    active: "bg-sage/40 text-olive",
+    activeText: "text-moss",
   },
   {
     href: "/flashcards",
     label: "Flashcards",
     icon: Layers,
-    iconClass: "text-amber-500",
-    active: "bg-amber-50 text-amber-700",
-    activeText: "text-amber-600",
+    iconClass: "text-bark",
+    active: "bg-bark/10 text-bark",
+    activeText: "text-bark",
   },
   {
     href: "/settings",
@@ -78,11 +78,11 @@ export function AppShell({
   const tier = streakTier(streak.current);
   const flameTone =
     tier.key === "wildfire"
-      ? "fill-rose-500/30 text-rose-500"
+      ? "fill-danger/30 text-danger"
       : tier.key === "blaze"
-        ? "fill-orange-400/30 text-orange-600"
+        ? "fill-clay/30 text-bark"
         : tier.key === "ember"
-          ? "text-orange-500"
+          ? "text-clay"
           : "text-stone-400";
 
   async function signOut() {
@@ -96,7 +96,7 @@ export function AppShell({
       {!immersive && (
         <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-stone-200/80 bg-white/80 backdrop-blur-xl lg:flex">
         <div className="flex h-16 items-center gap-2 px-6">
-          <span className="grid size-8 place-items-center rounded-xl bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-500 text-white shadow-lg shadow-indigo-600/25">
+          <span className="grid size-8 place-items-center rounded-xl bg-gradient-to-br from-forest to-moss text-white shadow-lg shadow-forest/20">
             <Flame className="size-4.5" />
           </span>
           <span className="text-base font-semibold tracking-tight">PrepSmarter</span>
@@ -121,14 +121,14 @@ export function AppShell({
         </nav>
 
         <div className="mt-6 px-3">
-          <div className="rounded-xl border border-orange-200 bg-gradient-to-br from-orange-50 to-amber-50 px-3 py-2.5">
-            <div className="flex items-center gap-1.5 text-xs font-semibold text-orange-700">
+          <div className="rounded-xl border border-clay/30 bg-gradient-to-br from-[#f5e8db] to-white px-3 py-2.5">
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-bark">
               <Flame className={`size-3.5 ${flameTone}`} />
               {streak.current === 0
                 ? "No streak yet"
                 : `${streak.current} day${streak.current === 1 ? "" : "s"} strong`}
             </div>
-            <p className="mt-0.5 text-xs text-orange-600/70">
+            <p className="mt-0.5 text-xs text-clay">
               {streak.studiedToday
                 ? "Studied today ✓"
                 : streak.current === 0
@@ -139,7 +139,7 @@ export function AppShell({
         </div>
 
         <div className="mt-auto flex items-center gap-3 border-t border-stone-200 p-4">
-          <span className="grid size-9 shrink-0 place-items-center rounded-full bg-gradient-to-br from-indigo-500 to-fuchsia-500 text-sm font-semibold text-white shadow-sm">
+          <span className="grid size-9 shrink-0 place-items-center rounded-full bg-gradient-to-br from-forest to-moss text-sm font-semibold text-white shadow-sm">
             {initial}
           </span>
           <div className="min-w-0 flex-1">
@@ -148,7 +148,7 @@ export function AppShell({
           </div>
           <button
             onClick={signOut}
-            className="rounded-lg p-2 text-stone-400 transition-colors hover:bg-rose-50 hover:text-rose-600"
+            className="rounded-lg p-2 text-stone-400 transition-colors hover:bg-danger-soft hover:text-danger"
             title="Sign out"
             aria-label="Sign out"
           >
@@ -161,19 +161,19 @@ export function AppShell({
       {!immersive && (
         <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-stone-200/80 bg-white/85 px-4 backdrop-blur-xl lg:hidden">
         <div className="flex items-center gap-2">
-          <span className="grid size-7 place-items-center rounded-lg bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-500 text-white shadow-sm shadow-indigo-600/25">
+          <span className="grid size-7 place-items-center rounded-lg bg-gradient-to-br from-forest to-moss text-white shadow-sm shadow-forest/20">
             <Flame className="size-4" />
           </span>
           <span className="text-sm font-semibold tracking-tight">PrepSmarter</span>
         </div>
         <div className="flex items-center gap-1">
-          <span className="inline-flex items-center gap-1 rounded-full border border-orange-200 bg-gradient-to-r from-orange-50 to-amber-50 px-2.5 py-1 text-xs font-semibold text-orange-600">
+          <span className="inline-flex items-center gap-1 rounded-full border border-clay/30 bg-gradient-to-r from-[#f5e8db] to-white px-2.5 py-1 text-xs font-semibold text-bark">
             <Flame className={`size-3.5 ${flameTone}`} />
             {streak.current}
           </span>
           <button
             onClick={signOut}
-            className="rounded-lg p-2 text-stone-400 hover:bg-rose-50 hover:text-rose-600"
+            className="rounded-lg p-2 text-stone-400 hover:bg-danger-soft hover:text-danger"
             aria-label="Sign out"
           >
             <LogOut className="size-4" />

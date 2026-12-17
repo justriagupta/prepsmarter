@@ -22,29 +22,29 @@ const RATINGS: {
     key: "again",
     label: "Again",
     hint: "1",
-    className: "border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100",
-    countClass: "text-rose-600",
+    className: "border-danger/25 bg-danger-soft text-danger hover:bg-[#f2ddd5]",
+    countClass: "text-danger",
   },
   {
     key: "hard",
     label: "Hard",
     hint: "2",
-    className: "border-amber-200 bg-amber-50 text-amber-700 hover:bg-amber-100",
-    countClass: "text-amber-600",
+    className: "border-clay/30 bg-[#f6ebe0] text-bark hover:bg-[#f1e0d0]",
+    countClass: "text-bark",
   },
   {
     key: "good",
     label: "Good",
     hint: "3",
-    className: "border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100",
-    countClass: "text-emerald-600",
+    className: "border-success/25 bg-success-soft text-success hover:bg-[#dfece4]",
+    countClass: "text-success",
   },
   {
     key: "easy",
     label: "Easy",
     hint: "4",
-    className: "border-sky-200 bg-sky-50 text-sky-700 hover:bg-sky-100",
-    countClass: "text-sky-600",
+    className: "border-forest/25 bg-forest/10 text-forest hover:bg-forest/15",
+    countClass: "text-forest",
   },
 ];
 
@@ -224,8 +224,8 @@ export function StudySession({
     return (
       <div className="anim-slide-up mx-auto flex min-h-[calc(100dvh-4rem)] w-full max-w-xl items-center">
         <div className="relative w-full overflow-hidden rounded-3xl border border-stone-200 bg-white p-8 text-center shadow-sm">
-          <div className="pointer-events-none absolute -left-16 -top-20 size-56 rounded-full bg-emerald-200/40 blur-3xl" />
-          <div className="pointer-events-none absolute -bottom-24 -right-16 size-56 rounded-full bg-sky-200/40 blur-3xl" />
+          <div className="pointer-events-none absolute -left-16 -top-20 size-56 rounded-full bg-sage/40 blur-3xl" />
+          <div className="pointer-events-none absolute -bottom-24 -right-16 size-56 rounded-full bg-clay/10 blur-3xl" />
 
           <div className="relative">
             <p className="text-xs font-medium uppercase tracking-wider text-stone-400">
@@ -236,9 +236,9 @@ export function StudySession({
               <svg viewBox="0 0 120 120" className="size-full -rotate-90">
                 <defs>
                   <linearGradient id="study-ring" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stopColor="#10b981" />
-                    <stop offset="55%" stopColor="#14b8a6" />
-                    <stop offset="100%" stopColor="#0ea5e9" />
+                    <stop offset="0%" stopColor="#1f6f54" />
+                    <stop offset="55%" stopColor="#2f7d5c" />
+                    <stop offset="100%" stopColor="#656d4a" />
                   </linearGradient>
                 </defs>
                 <circle
@@ -246,7 +246,7 @@ export function StudySession({
                   cy="60"
                   r={radius}
                   fill="none"
-                  stroke="#f5f5f4"
+                  stroke="#e2d9c6"
                   strokeWidth="11"
                 />
                 <circle
@@ -326,7 +326,7 @@ export function StudySession({
             </div>
 
             <p className="mt-4 inline-flex items-center gap-1 text-xs text-stone-400">
-              <Flame className="size-3 text-orange-400" />
+              <Flame className="size-3 text-clay" />
               Today&apos;s streak is safe.
             </p>
           </div>
@@ -363,7 +363,7 @@ export function StudySession({
 
       <div className="h-2 overflow-hidden rounded-full bg-stone-200">
         <div
-          className="h-full rounded-full bg-gradient-to-r from-emerald-500 via-teal-500 to-sky-500 transition-all duration-500 ease-out"
+          className="h-full rounded-full bg-forest transition-all duration-500 ease-out"
           style={{
             width: `${((index + (flipped ? 0.5 : 0)) / orderedCards.length) * 100}%`,
           }}
@@ -388,9 +388,9 @@ export function StudySession({
         >
           <div
             aria-hidden="true"
-            className="col-start-1 row-start-1 flex min-h-72 flex-col items-center justify-center rounded-2xl border border-indigo-100 bg-white px-6 py-10 text-center shadow-sm transition-colors [backface-visibility:hidden] group-hover:border-indigo-200 group-hover:shadow-lg group-hover:shadow-indigo-100/60"
+            className="col-start-1 row-start-1 flex min-h-72 flex-col items-center justify-center rounded-2xl border border-line bg-white px-6 py-10 text-center shadow-sm transition-colors [backface-visibility:hidden] group-hover:border-forest/30 group-hover:shadow-lg group-hover:shadow-sage/40"
           >
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-indigo-500">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-forest">
               Question
             </span>
             <span className="mt-3 whitespace-pre-wrap text-lg font-medium leading-relaxed">
@@ -403,9 +403,9 @@ export function StudySession({
 
           <div
             aria-hidden="true"
-            className="col-start-1 row-start-1 flex min-h-72 flex-col items-center justify-center rounded-2xl border border-emerald-100 bg-gradient-to-br from-white via-white to-emerald-50/50 px-6 py-10 text-center shadow-sm transition-colors [backface-visibility:hidden] [transform:rotateY(180deg)] group-hover:border-emerald-200 group-hover:shadow-lg group-hover:shadow-emerald-100/60"
+            className="col-start-1 row-start-1 flex min-h-72 flex-col items-center justify-center rounded-2xl border border-success/20 bg-gradient-to-br from-white via-white to-success-soft px-6 py-10 text-center shadow-sm transition-colors [backface-visibility:hidden] [transform:rotateY(180deg)] group-hover:border-success/35 group-hover:shadow-lg group-hover:shadow-success/10"
           >
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-emerald-600">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-success">
               Answer
             </span>
             <span className="mt-3 whitespace-pre-wrap text-lg font-medium leading-relaxed">
@@ -444,7 +444,7 @@ export function StudySession({
       </div>
 
       <p className="mt-3 flex items-center justify-center gap-1 text-xs text-stone-400">
-        <Flame className="size-3 text-orange-400" />
+        <Flame className="size-3 text-clay" />
         Rating a card keeps your streak alive, even for one card.
       </p>
       </div>

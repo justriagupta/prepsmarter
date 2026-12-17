@@ -64,7 +64,7 @@ export async function createCourse(form: FormData) {
   await db.insert(courses).values({
     userId: user.id,
     name: name.slice(0, 80),
-    color: (COLORS as readonly string[]).includes(color) ? color : "indigo",
+    color: (COLORS as readonly string[]).includes(color) ? color : "emerald",
   });  revalidatePath("/courses");
   revalidatePath("/dashboard");
 }

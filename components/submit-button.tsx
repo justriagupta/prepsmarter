@@ -7,11 +7,11 @@ type Size = "sm" | "md";
 
 const variants: Record<Variant, string> = {
   primary:
-    "bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-sm shadow-indigo-600/25 hover:from-indigo-500 hover:to-violet-500 disabled:from-indigo-300 disabled:to-violet-300",
+    "bg-forest text-white shadow-sm shadow-forest/25 hover:bg-forest-dark disabled:bg-sage",
   secondary:
     "bg-white text-stone-700 border border-stone-300 hover:bg-stone-50 disabled:text-stone-400",
   ghost: "text-stone-500 hover:bg-stone-100 hover:text-stone-700",
-  danger: "text-stone-400 hover:bg-rose-50 hover:text-rose-600",
+  danger: "text-stone-400 hover:bg-danger-soft hover:text-danger",
 };
 
 const sizes: Record<Size, string> = {

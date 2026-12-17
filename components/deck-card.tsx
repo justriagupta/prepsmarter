@@ -17,7 +17,7 @@ export function DeckCard({
   deleteDeckAction?: boolean;
 }) {
   const canStudy = cardCount > 0;
-  const c = courseColor(course?.color ?? "violet");
+  const c = courseColor(course?.color ?? "emerald");
 
   return (
     <div
@@ -43,7 +43,7 @@ export function DeckCard({
             <button
               type="submit"
               aria-label={`Delete ${deck.name}`}
-              className="rounded-md p-1.5 text-stone-300 transition-colors hover:bg-rose-50 hover:text-rose-600"
+              className="rounded-md p-1.5 text-stone-300 transition-colors hover:bg-danger-soft hover:text-danger"
             >
               <Trash2 className="size-3.5" />
             </button>

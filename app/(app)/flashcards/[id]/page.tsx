@@ -88,7 +88,7 @@ export default async function DeckPage({ params }: { params: Promise<{ id: strin
                 type="submit"
                 aria-label={`Delete ${deck.name}`}
                 title="Delete deck"
-                className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-medium text-stone-500 transition-colors hover:bg-rose-50 hover:text-rose-700"
+                className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-medium text-stone-500 transition-colors hover:bg-danger-soft hover:text-danger"
               >
                 <Trash2 className="size-3.5" />
                 <span className="hidden sm:inline">Delete deck</span>
@@ -132,7 +132,7 @@ export default async function DeckPage({ params }: { params: Promise<{ id: strin
                   <button
                     type="submit"
                     aria-label="Delete card"
-                    className="rounded-md p-1.5 text-stone-300 transition-opacity hover:bg-rose-50 hover:text-rose-600 sm:opacity-0 sm:group-hover:opacity-100"
+                    className="rounded-md p-1.5 text-stone-300 transition-opacity hover:bg-danger-soft hover:text-danger sm:opacity-0 sm:group-hover:opacity-100"
                   >
                     <Trash2 className="size-3.5" />
                   </button>

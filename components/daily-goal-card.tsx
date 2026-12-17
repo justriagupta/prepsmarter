@@ -40,14 +40,14 @@ function GoalRing({ goal }: { goal: DailyGoalSummary }) {
           <linearGradient id={gradientId} x1="0%" y1="0%" x2="100%" y2="100%">
             {goal.complete ? (
               <>
-                <stop offset="0%" stopColor="var(--color-emerald-500)" />
-                <stop offset="100%" stopColor="var(--color-teal-400)" />
+                <stop offset="0%" stopColor="var(--color-success)" />
+                <stop offset="100%" stopColor="var(--color-forest)" />
               </>
             ) : (
               <>
-                <stop offset="0%" stopColor="var(--color-indigo-500)" />
-                <stop offset="55%" stopColor="var(--color-violet-500)" />
-                <stop offset="100%" stopColor="var(--color-fuchsia-500)" />
+                <stop offset="0%" stopColor="var(--color-forest)" />
+                <stop offset="55%" stopColor="#4e8c72" />
+                <stop offset="100%" stopColor="var(--color-moss)" />
               </>
             )}
           </linearGradient>
@@ -87,7 +87,7 @@ function GoalRing({ goal }: { goal: DailyGoalSummary }) {
         </span>
       </div>
       {goal.complete && (
-        <span className="anim-check absolute right-0 top-0 grid size-5 place-items-center rounded-full bg-emerald-500 text-white shadow-sm">
+        <span className="anim-check absolute right-0 top-0 grid size-5 place-items-center rounded-full bg-success text-white shadow-sm">
           <Check className="size-3" strokeWidth={3} />
         </span>
       )}
@@ -109,13 +109,13 @@ export function DailyGoalCard({
       aria-labelledby="daily-goal-title"
       className={`relative flex h-full flex-col justify-center overflow-hidden rounded-2xl border p-4 ${
         goal.complete
-          ? "border-emerald-200 bg-gradient-to-br from-emerald-50 via-teal-50 to-white"
-          : "border-indigo-200 bg-gradient-to-br from-indigo-50 via-violet-50 to-white"
+          ? "border-success/25 bg-gradient-to-br from-success-soft via-stone-50 to-white"
+          : "border-forest/20 bg-gradient-to-br from-sage/35 via-stone-50 to-white"
       }`}
     >
       <div
         className={`pointer-events-none absolute -right-8 -top-10 size-28 rounded-full blur-2xl ${
-          goal.complete ? "bg-emerald-300/30" : "bg-violet-300/30"
+          goal.complete ? "bg-success/15" : "bg-sage/45"
         }`}
       />
 
@@ -126,7 +126,7 @@ export function DailyGoalCard({
           <h2
             id="daily-goal-title"
             className={`text-xs font-medium uppercase tracking-wide ${
-              goal.complete ? "text-emerald-700" : "text-indigo-600"
+              goal.complete ? "text-success" : "text-forest"
             }`}
           >
             Today&apos;s goal
@@ -148,8 +148,8 @@ export function DailyGoalCard({
             href="/flashcards"
             className={`mt-2 inline-flex items-center gap-1 text-xs font-semibold transition-colors ${
               goal.complete
-                ? "text-emerald-700 hover:text-emerald-800"
-                : "text-indigo-600 hover:text-indigo-700"
+                ? "text-success hover:text-forest"
+                : "text-forest hover:text-forest-dark"
             }`}
           >
             {goal.complete ? "Go further" : "Start now"}

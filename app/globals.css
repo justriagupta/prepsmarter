@@ -5,24 +5,61 @@
   --font-mono: var(--font-geist-mono);
 }
 
+@theme {
+  /* Emerald & Oat palette */
+  --color-paper: #f5f0e4;
+  --color-surface: #fffdf8;
+  --color-ink: #333d29;
+  --color-moss: #656d4a;
+  --color-olive: #414833;
+  --color-forest: #1f6f54;
+  --color-forest-dark: #185a44;
+  --color-sage: #c2c5aa;
+  --color-sage-deep: #a4ac86;
+  --color-tan: #b6ad90;
+  --color-bark: #7f4f24;
+  --color-clay: #936639;
+  --color-line: #ddd4c2;
+  --color-success: #2f7d5c;
+  --color-success-soft: #eaf2ed;
+  --color-danger: #9c3d2e;
+  --color-danger-soft: #f7ebe6;
+
+  /* Warm neutral ramp so stone utilities match the paper palette. */
+  --color-stone-50: #f7f3e8;
+  --color-stone-100: #f0e9da;
+  --color-stone-200: #e2d9c6;
+  --color-stone-300: #cec2aa;
+  --color-stone-400: #a99d85;
+  --color-stone-500: #6f6a57;
+  --color-stone-600: #656d4a;
+  --color-stone-700: #4f563c;
+  --color-stone-800: #414833;
+  --color-stone-900: #333d29;
+  --color-stone-950: #283020;
+
+  /* Cards and button text use warm off-white instead of pure white. */
+  --color-white: #fffdf8;
+}
+
 :root {
   color-scheme: light;
 }
 
 body {
-  background-color: var(--color-stone-50);
+  background-color: var(--color-paper);
   background-image:
-    radial-gradient(55rem 32rem at 105% -8%, color-mix(in srgb, var(--color-amber-200) 42%, transparent), transparent 64%),
-    radial-gradient(42rem 28rem at -12% 4%, color-mix(in srgb, var(--color-emerald-100) 60%, transparent), transparent 60%),
-    radial-gradient(46rem 30rem at 45% 112%, color-mix(in srgb, var(--color-orange-100) 46%, transparent), transparent 62%);
+    radial-gradient(55rem 32rem at 105% -8%, color-mix(in srgb, var(--color-sage) 52%, transparent), transparent 64%),
+    radial-gradient(42rem 28rem at -12% 4%, color-mix(in srgb, var(--color-forest) 9%, transparent), transparent 60%),
+    radial-gradient(46rem 30rem at 45% 112%, color-mix(in srgb, var(--color-tan) 44%, transparent), transparent 62%);
   background-attachment: fixed;
-  color: var(--color-stone-900);
+  color: var(--color-ink);
   font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
   overflow-x: clip;
 }
 
 ::selection {
-  background-color: var(--color-violet-200);
+  background-color: var(--color-sage);
 }
 
 input[type="datetime-local"]::-webkit-calendar-picker-indicator {

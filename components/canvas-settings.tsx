@@ -36,8 +36,8 @@ function FeedbackNote({ feedback }: { feedback: Feedback }) {
       role="status"
       className={`flex items-start gap-2 rounded-xl border px-3 py-2 text-sm ${
         good
-          ? "border-emerald-200 bg-emerald-50 text-emerald-800"
-          : "border-rose-200 bg-rose-50 text-rose-800"
+          ? "border-success/25 bg-success-soft text-success"
+          : "border-danger/25 bg-danger-soft text-danger"
       }`}
     >
       <Icon className="mt-0.5 size-4 shrink-0" />
@@ -96,10 +96,10 @@ export function CanvasSettings({
       <FeedbackNote feedback={feedback} />
 
       {connected && baseUrl ? (
-        <section className="overflow-hidden rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-50/80 to-white p-5">
+        <section className="overflow-hidden rounded-2xl border border-success/25 bg-gradient-to-br from-success-soft to-white p-5">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-success/25 bg-success-soft px-2.5 py-1 text-xs font-semibold text-success">
                 <CheckCircle2 className="size-3.5" />
                 Canvas connected
               </span>
@@ -107,7 +107,7 @@ export function CanvasSettings({
                 href={baseUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="mt-3 flex items-center gap-1.5 text-sm font-medium text-stone-800 hover:text-indigo-600"
+                className="mt-3 flex items-center gap-1.5 text-sm font-medium text-stone-800 hover:text-forest"
               >
                 {baseUrl.replace(/^https?:\/\//, "")}
                 <ExternalLink className="size-3.5 text-stone-400" />
@@ -139,7 +139,7 @@ export function CanvasSettings({
                     autoComplete="off"
                     spellCheck={false}
                     disabled={busy !== null}
-                    className="h-9 flex-1 rounded-lg border border-stone-300 bg-white px-3 text-sm font-normal text-stone-800 outline-none placeholder:text-stone-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 disabled:bg-stone-50"
+                    className="h-9 flex-1 rounded-lg border border-stone-300 bg-white px-3 text-sm font-normal text-stone-800 outline-none placeholder:text-stone-400 focus:border-forest focus:ring-2 focus:ring-forest/15 disabled:bg-stone-50"
                   />
                   <button
                     type="submit"
@@ -220,7 +220,7 @@ export function CanvasSettings({
                   value={upcomingDays}
                   onChange={(event) => setUpcomingDays(Number(event.target.value))}
                   disabled={busy !== null}
-                  className="h-9 rounded-lg border border-stone-300 bg-white px-2.5 text-sm font-normal text-stone-700 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 disabled:bg-stone-50"
+                  className="h-9 rounded-lg border border-stone-300 bg-white px-2.5 text-sm font-normal text-stone-700 outline-none focus:border-forest focus:ring-2 focus:ring-forest/15 disabled:bg-stone-50"
                 >
                   {UPCOMING_DAY_OPTIONS.map((days) => (
                     <option key={days} value={days}>
@@ -237,7 +237,7 @@ export function CanvasSettings({
                     checked={includeCompleted}
                     onChange={(event) => setIncludeCompleted(event.target.checked)}
                     disabled={busy !== null}
-                    className="size-3.5 accent-indigo-600"
+                    className="size-3.5 accent-forest"
                   />
                   Include completed assignments
                 </label>
@@ -247,7 +247,7 @@ export function CanvasSettings({
                     checked={includeNoDueDate}
                     onChange={(event) => setIncludeNoDueDate(event.target.checked)}
                     disabled={busy !== null}
-                    className="size-3.5 accent-indigo-600"
+                    className="size-3.5 accent-forest"
                   />
                   Assignments with no due date
                 </label>
@@ -288,7 +288,7 @@ export function CanvasSettings({
       ) : (
         <section className="rounded-2xl border border-stone-200 bg-white p-5">
           <div className="flex items-center gap-2">
-            <span className="grid size-9 place-items-center rounded-xl bg-gradient-to-br from-indigo-100 to-fuchsia-100 text-indigo-600">
+            <span className="grid size-9 place-items-center rounded-xl bg-forest/10 text-forest ring-1 ring-forest/15">
               <Link2 className="size-4.5" />
             </span>
             <div>
@@ -317,7 +317,7 @@ export function CanvasSettings({
                 autoComplete="url"
                 spellCheck={false}
                 disabled={busy !== null}
-                className="h-10 rounded-lg border border-stone-300 bg-white px-3 text-sm font-normal text-stone-800 outline-none placeholder:text-stone-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 disabled:bg-stone-50"
+                className="h-10 rounded-lg border border-stone-300 bg-white px-3 text-sm font-normal text-stone-800 outline-none placeholder:text-stone-400 focus:border-forest focus:ring-2 focus:ring-forest/15 disabled:bg-stone-50"
               />
             </label>
 
@@ -332,13 +332,13 @@ export function CanvasSettings({
                 autoComplete="off"
                 spellCheck={false}
                 disabled={busy !== null}
-                className="h-10 rounded-lg border border-stone-300 bg-white px-3 text-sm font-normal text-stone-800 outline-none placeholder:text-stone-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 disabled:bg-stone-50"
+                className="h-10 rounded-lg border border-stone-300 bg-white px-3 text-sm font-normal text-stone-800 outline-none placeholder:text-stone-400 focus:border-forest focus:ring-2 focus:ring-forest/15 disabled:bg-stone-50"
               />
             </label>
 
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="flex items-center gap-1.5 text-xs text-stone-500">
-                <ShieldCheck className="size-3.5 text-emerald-500" />
+                <ShieldCheck className="size-3.5 text-forest" />
                 Encrypted before it is saved.
               </p>
               <button

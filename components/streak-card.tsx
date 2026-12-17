@@ -16,7 +16,7 @@ const TIER_STYLES: Record<
   }
 > = {
   cold: {
-    card: "border-stone-200 bg-gradient-to-br from-white via-stone-50 to-white",
+    card: "border-line bg-gradient-to-br from-white via-stone-50 to-white",
     label: "text-stone-500",
     badge: "bg-stone-100",
     icon: "text-stone-300",
@@ -25,31 +25,31 @@ const TIER_STYLES: Record<
     glow: "bg-stone-200/40",
   },
   ember: {
-    card: "border-orange-200 bg-gradient-to-br from-orange-50 via-amber-50 to-white",
-    label: "text-orange-600",
-    badge: "bg-orange-100",
-    icon: "text-orange-500",
+    card: "border-clay/25 bg-gradient-to-br from-[#f7ece2] via-[#fbf3ea] to-white",
+    label: "text-clay",
+    badge: "bg-[#f2e2d4]",
+    icon: "text-clay",
     iconSize: "size-6",
-    bar: "bg-gradient-to-r from-orange-400 to-amber-400",
-    glow: "bg-orange-300/30",
+    bar: "bg-gradient-to-r from-clay to-bark",
+    glow: "bg-clay/20",
   },
   blaze: {
-    card: "border-amber-300 bg-gradient-to-br from-amber-50 via-orange-50 to-white",
-    label: "text-amber-700",
-    badge: "bg-amber-100",
-    icon: "fill-orange-400/40 text-orange-600",
+    card: "border-bark/30 bg-gradient-to-br from-[#f4e6d8] via-[#f8ede1] to-white",
+    label: "text-bark",
+    badge: "bg-[#f0dfcf]",
+    icon: "fill-clay/30 text-bark",
     iconSize: "size-7",
-    bar: "bg-gradient-to-r from-orange-500 to-rose-500",
-    glow: "bg-orange-400/40",
+    bar: "bg-gradient-to-r from-bark to-clay",
+    glow: "bg-bark/20",
   },
   wildfire: {
-    card: "border-rose-300 bg-gradient-to-br from-rose-50 via-orange-50 to-amber-50",
-    label: "text-rose-600",
-    badge: "bg-rose-100",
-    icon: "fill-rose-500/40 text-rose-600",
+    card: "border-danger/25 bg-gradient-to-br from-danger-soft via-[#f8ece4] to-stone-50",
+    label: "text-danger",
+    badge: "bg-[#f3dfd8]",
+    icon: "fill-danger/25 text-danger",
     iconSize: "size-8",
-    bar: "bg-gradient-to-r from-rose-500 via-orange-500 to-amber-400",
-    glow: "bg-rose-400/40",
+    bar: "bg-gradient-to-r from-danger via-clay to-bark",
+    glow: "bg-danger/20",
   },
 };
 
@@ -110,10 +110,10 @@ export function StreakCard({ streak }: { streak: StreakSummary }) {
                 className={`size-2.5 rounded-full ${
                   active
                     ? tier.key === "wildfire"
-                      ? "bg-rose-500"
+                      ? "bg-danger"
                       : tier.key === "blaze"
-                        ? "bg-orange-500"
-                        : "bg-orange-400"
+                        ? "bg-bark"
+                        : "bg-clay"
                     : "bg-stone-200"
                 } ${isToday ? "ring-2 ring-stone-400/50 ring-offset-1" : ""}`}
                 title={day}

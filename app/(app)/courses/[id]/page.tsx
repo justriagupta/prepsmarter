@@ -94,7 +94,7 @@ export default async function CoursePage({ params }: { params: Promise<{ id: str
               <input type="hidden" name="id" value={course.id} />
               <button
                 type="submit"
-                className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-stone-500 transition-colors hover:bg-rose-50 hover:text-rose-700"
+                className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-stone-500 transition-colors hover:bg-danger-soft hover:text-danger"
               >
                 <Trash2 className="size-3.5" />
                 Delete course
