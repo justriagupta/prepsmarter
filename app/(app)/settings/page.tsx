@@ -77,11 +77,8 @@ export default async function SettingsPage() {
               What gets imported
             </h2>
             <ul className="mt-3 space-y-2 text-sm text-stone-600">
-              <li>Active Canvas courses become courses here, with your current grade.</li>
-              <li>
-                Published assignments arrive with due dates, descriptions, points, and grades.
-              </li>
-              <li>Teacher comments on submissions are kept with the assignment.</li>
+              <li>Active Canvas courses become courses here.</li>
+              <li>Published assignments arrive with their due dates.</li>
               <li>Completed and old work stays in Canvas unless you ask for it.</li>
             </ul>
           </section>

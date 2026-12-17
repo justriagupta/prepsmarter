@@ -8,13 +8,6 @@
       "when": 1797192124774,
       "tag": "0000_init",
       "breakpoints": true
-    },
-    {
-      "idx": 1,
-      "version": "7",
-      "when": 1797474338837,
-      "tag": "0001_canvas_rich_sync",
-      "breakpoints": true
     }
   ]
 }

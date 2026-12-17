@@ -2,7 +2,6 @@ import Link from "next/link";
 import { and, count, eq, isNull } from "drizzle-orm";
 import { ArrowRight, GraduationCap, Link2 } from "lucide-react";
 import { CourseForm } from "@/components/course-form";
-import { formatCourseGrade } from "@/lib/canvas-shared";
 import { courseColor } from "@/lib/colors";
 import { db } from "@/lib/db";
 import { assignments, courses, decks } from "@/lib/db/schema";
@@ -56,7 +55,6 @@ export default async function CoursesPage() {
                 const c = courseColor(course.color);
                 const open = openByCourse.get(course.id) ?? 0;
                 const decksCount = decksByCourse.get(course.id) ?? 0;
-                const gradeLabel = formatCourseGrade(course.grade, course.gradeScore);
 
                 return (
                   <li key={course.id}>
@@ -82,11 +80,6 @@ export default async function CoursesPage() {
                       <p className="mt-2 text-xs text-stone-500">
                         {open} open assignment{open === 1 ? "" : "s"} · {decksCount} deck
                         {decksCount === 1 ? "" : "s"}
-                        {gradeLabel && (
-                          <span className="ml-2 rounded-full bg-indigo-50 px-2 py-0.5 font-semibold text-indigo-700">
-                            Grade {gradeLabel}
-                          </span>
-                        )}
                       </p>
 
                       <span

@@ -66,10 +66,8 @@ Supabase through Vercel's integration, the app also accepts `POSTGRES_URL` and
   preview of suggested cards, edit or delete any, then save to a new or existing
   deck.
 - **Canvas import** — connect a Canvas account in Settings and pull in active
-  courses and their published assignments, with due dates, descriptions, points,
-  grades, submitted work, and teacher submission comments. Course grades are
-  shown on the Courses page. Re-importing updates the same items instead of
-  duplicating them.
+  courses and their published assignments, with due dates and submitted work.
+  Re-importing updates the same items instead of duplicating them.
 - **Quiz attempts** and **card reviews** recorded for future spaced repetition.
 
 ## AI setup
@@ -122,10 +120,6 @@ shows it once.
   30 days or within the last 7 days. Completed assignments, stale missing work,
   and no-due-date items stay in Canvas. Settings can widen the upcoming window
   or include completed and no-due-date items.
-- Assignment **descriptions** are stored as sanitized plain text. **Grades**
-  (score, points possible, and grade label) come from submissions, and teacher
-  **submission comments** are attached to each assignment. Course grades come
-  from Canvas enrollments when the school allows them to be viewed.
 - **Import now re-syncs** the filtered set: it updates by Canvas ID and removes
   Canvas items that no longer match the filters. Manual assignments are never
   touched. **Clean up old items** applies the same filters without contacting
@@ -143,12 +137,10 @@ shows it once.
 `canvas_accounts`, `courses`, `assignments`, `decks`, `cards`, `card_reviews`,
 `study_days`, and `quiz_attempts`. Canvas-sourced rows keep their Canvas IDs for
 deduplication (`courses.canvas_course_id`, `assignments.canvas_assignment_id`)
-and links (`assignments.canvas_url`). Imported assignments also store
-`description` (plain text), `points_possible`, `score`, `grade`, and
-`submission_comments` (JSON); imported courses store `grade` and `grade_score`.
-Imported courses also get a Canvas ID so they can be re-imported in place. All
-app tables cascade from `user`, and `courseId` foreign keys use `set null` so
-deleting a course never deletes student work.
+and links (`assignments.canvas_url`). Imported courses also get a Canvas ID so
+they can be re-imported in place. All app tables cascade from `user`, and
+`courseId` foreign keys use `set null` so deleting a course never deletes student
+work.
 
 Streak days are stored as `YYYY-MM-DD` in the server's local timezone. For a
 multi-timezone deployment, add a timezone column to `user` and compute the day
@@ -185,6 +177,7 @@ npm run test:ai
 ## Roadmap
 
 - SM-2 style scheduling using `card_reviews` (data already collected)
+- Richer Canvas sync: grades, submission comments, and assignment descriptions
 - Reminders for due-today assignments
 - Shared decks between classmates
 - Edit flows (V1 supports create/delete and completing assignments)

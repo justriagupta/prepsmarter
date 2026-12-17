@@ -294,7 +294,7 @@ export function CanvasSettings({
             <div>
               <h2 className="text-sm font-semibold">Connect Canvas</h2>
               <p className="text-xs text-stone-500">
-                Import your active courses, assignments, grades, and feedback.
+                Import your active courses and their assignments.
               </p>
             </div>
           </div>

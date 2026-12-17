@@ -2,14 +2,7 @@ import { and, eq, inArray, isNotNull, sql } from "drizzle-orm";
 import { db } from "./db";
 import { assignments, courses } from "./db/schema";
 import { CanvasError } from "./canvas-error";
-import {
-  CANVAS_COMMENT_MAX_LENGTH,
-  CANVAS_MAX_COMMENTS,
-  DEFAULT_CANVAS_FILTERS,
-  canvasHtmlToText,
-  type CanvasFilters,
-  type CanvasSubmissionComment,
-} from "./canvas-shared";
+import { DEFAULT_CANVAS_FILTERS, type CanvasFilters } from "./canvas-shared";
 
 const PAGE_LIMIT = 100;
 const MAX_PAGES = 30;
@@ -22,58 +15,21 @@ const PAST_DUE_GRACE_MS = 7 * DAY_MS;
 const ROTATE_WINDOW_MS = 3 * DAY_MS;
 const ROTATION_LIFETIME_MS = 30 * DAY_MS;
 
-type CanvasGrades = {
-  current_score?: number | null;
-  current_grade?: string | null;
-  final_score?: number | null;
-  final_grade?: string | null;
-  computed_current_score?: number | null;
-  computed_current_grade?: string | null;
-  computed_final_score?: number | null;
-  computed_final_grade?: string | null;
-};
-
-type CanvasEnrollment = {
-  type?: string;
-  grades?: CanvasGrades | null;
-};
-
 type CanvasCourse = {
   id?: number;
   name?: string;
   workflow_state?: string;
   access_restricted_by_date?: boolean;
-  enrollments?: CanvasEnrollment[] | null;
-};
-
-type CanvasSubmissionCommentRaw = {
-  id?: number | string;
-  author_name?: string | null;
-  author?: { display_name?: string | null; name?: string | null } | null;
-  comment?: string | null;
-  created_at?: string | null;
-};
-
-type CanvasSubmission = {
-  assignment_id?: number;
-  submitted_at?: string | null;
-  workflow_state?: string;
-  score?: number | null;
-  grade?: string | null;
-  submission_comments?: CanvasSubmissionCommentRaw[] | null;
 };
 
 type CanvasAssignment = {
   id?: number;
   name?: string;
-  description?: string | null;
   due_at?: string | null;
   html_url?: string | null;
   published?: boolean;
   workflow_state?: string;
-  points_possible?: number | null;
-  grading_type?: string;
-  submission?: CanvasSubmission | null;
+  submission?: { submitted_at?: string | null; workflow_state?: string } | null;
 };
 
 type AssignmentInsert = typeof assignments.$inferInsert;
@@ -371,72 +327,6 @@ function toDate(value: string | null | undefined): Date | null {
   return Number.isNaN(date.getTime()) ? null : date;
 }
 
-function toNumber(value: unknown): number | null {
-  return typeof value === "number" && Number.isFinite(value) ? value : null;
-}
-
-function toGrade(value: unknown): string | null {
-  if (typeof value !== "string") return null;
-  const trimmed = value.trim();
-  return trimmed.length > 0 ? trimmed.slice(0, 40) : null;
-}
-
-function sanitizeSubmissionComments(raw: unknown): CanvasSubmissionComment[] | null {
-  if (!Array.isArray(raw)) return null;
-
-  const comments: CanvasSubmissionComment[] = [];
-  for (const item of raw) {
-    if (!item || typeof item !== "object") continue;
-    const comment = item as CanvasSubmissionCommentRaw;
-    const body = canvasHtmlToText(comment.comment, CANVAS_COMMENT_MAX_LENGTH);
-    if (!body) continue;
-
-    const authorName =
-      (typeof comment.author_name === "string" && comment.author_name.trim()) ||
-      (typeof comment.author?.display_name === "string" && comment.author.display_name.trim()) ||
-      (typeof comment.author?.name === "string" && comment.author.name.trim()) ||
-      null;
-    const createdAt = toDate(comment.created_at)?.toISOString() ?? null;
-
-    comments.push({
-      id:
-        typeof comment.id === "number" || typeof comment.id === "string"
-          ? String(comment.id)
-          : null,
-      author: authorName ? authorName.slice(0, 120) : null,
-      body,
-      createdAt,
-    });
-  }
-
-  if (comments.length === 0) return null;
-  return comments.slice(-CANVAS_MAX_COMMENTS);
-}
-
-function courseGrade(course: CanvasCourse): { grade: string | null; score: number | null } {
-  const enrollments = Array.isArray(course.enrollments) ? course.enrollments : [];
-  const enrollment =
-    enrollments.find((item) => item?.type === "StudentEnrollment" && item.grades) ??
-    enrollments.find((item) => item?.grades) ??
-    null;
-  const grades = enrollment?.grades;
-  if (!grades) return { grade: null, score: null };
-
-  return {
-    grade: toGrade(
-      grades.current_grade ??
-        grades.computed_current_grade ??
-        grades.final_grade ??
-        grades.computed_final_grade,
-    ),
-    score:
-      toNumber(grades.current_score) ??
-      toNumber(grades.computed_current_score) ??
-      toNumber(grades.final_score) ??
-      toNumber(grades.computed_final_score),
-  };
-}
-
 function chunk<T>(items: T[], size: number): T[][] {
   const chunks: T[][] = [];
   for (let i = 0; i < items.length; i += size) chunks.push(items.slice(i, i + size));
@@ -485,7 +375,7 @@ export async function importCanvasData(input: {
   const now = Date.now();
 
   const rawCourses = await canvasGetAll<CanvasCourse>(
-    `${baseUrl}/api/v1/courses?enrollment_state=active&per_page=${PAGE_LIMIT}&include[]=enrollments&include[]=total_scores`,
+    `${baseUrl}/api/v1/courses?enrollment_state=active&per_page=${PAGE_LIMIT}`,
     token,
   );
 
@@ -504,13 +394,12 @@ export async function importCanvasData(input: {
 
   for (const course of canvasCourses) {
     const name = course.name!.trim().slice(0, 80);
-    const { grade, score } = courseGrade(course);
     const [row] = await db
       .insert(courses)
-      .values({ userId, name, canvasCourseId: String(course.id), grade, gradeScore: score })
+      .values({ userId, name, canvasCourseId: String(course.id) })
       .onConflictDoUpdate({
         target: [courses.userId, courses.canvasCourseId],
-        set: { name, grade, gradeScore: score },
+        set: { name },
       })
       .returning({ id: courses.id });
 
@@ -519,32 +408,15 @@ export async function importCanvasData(input: {
 
   const assignmentLists = await mapLimit(canvasCourses, 3, async (course) => {
     try {
-      const [items, submissions] = await Promise.all([
-        canvasGetAll<CanvasAssignment>(
-          `${baseUrl}/api/v1/courses/${course.id}/assignments?per_page=${PAGE_LIMIT}&include[]=submission`,
-          token,
-        ),
-        canvasGetAll<CanvasSubmission>(
-          `${baseUrl}/api/v1/courses/${course.id}/students/submissions?per_page=${PAGE_LIMIT}&include[]=submission_comments`,
-          token,
-        ).catch((error) => {
-          // Some institutions hide the submissions endpoint; grades and due
-          // dates from the assignments call still work without it.
-          if (error instanceof CanvasError && (error.status === 403 || error.status === 404)) {
-            return [] as CanvasSubmission[];
-          }
-          throw error;
-        }),
-      ]);
-      return { ok: true as const, items, submissions };
+      const items = await canvasGetAll<CanvasAssignment>(
+        `${baseUrl}/api/v1/courses/${course.id}/assignments?per_page=${PAGE_LIMIT}&include[]=submission`,
+        token,
+      );
+      return { ok: true as const, items };
     } catch (error) {
       // A single unavailable course shouldn't sink the whole import.
       if (error instanceof CanvasError && (error.status === 403 || error.status === 404)) {
-        return {
-          ok: false as const,
-          items: [] as CanvasAssignment[],
-          submissions: [] as CanvasSubmission[],
-        };
+        return { ok: false as const, items: [] as CanvasAssignment[] };
       }
       throw error;
     }
@@ -558,32 +430,18 @@ export async function importCanvasData(input: {
     const courseId = localCourseIdByCanvasId.get(String(course.id)) ?? null;
     if (list.ok && courseId) syncedLocalCourseIds.push(courseId);
 
-    const submissionsByAssignmentId = new Map<string, CanvasSubmission>();
-    for (const submission of list.submissions) {
-      if (!submission || typeof submission.assignment_id !== "number") continue;
-      submissionsByAssignmentId.set(String(submission.assignment_id), submission);
-    }
-
     for (const assignment of list.items) {
-      if (!assignment || typeof assignment.id !== "number") continue;
-      const canvasAssignmentId = String(assignment.id);
-      const submission =
-        submissionsByAssignmentId.get(canvasAssignmentId) ?? assignment.submission ?? null;
-      if (!shouldImportAssignment({ ...assignment, submission }, filters, now)) continue;
+      if (!shouldImportAssignment(assignment, filters, now)) continue;
 
+      const canvasAssignmentId = String(assignment.id);
       rowsByCanvasId.set(canvasAssignmentId, {
         userId,
         courseId,
         title: assignment.name!.trim().slice(0, 200),
         dueAt: toDate(assignment.due_at),
-        completedAt: toDate(submission?.submitted_at),
+        completedAt: toDate(assignment.submission?.submitted_at),
         canvasAssignmentId,
         canvasUrl: assignment.html_url ?? null,
-        description: canvasHtmlToText(assignment.description),
-        pointsPossible: toNumber(assignment.points_possible),
-        score: toNumber(submission?.score),
-        grade: toGrade(submission?.grade),
-        submissionComments: sanitizeSubmissionComments(submission?.submission_comments),
       });
     }
   });
@@ -601,11 +459,6 @@ export async function importCanvasData(input: {
           dueAt: sql`excluded.due_at`,
           courseId: sql`excluded.course_id`,
           canvasUrl: sql`excluded.canvas_url`,
-          description: sql`excluded.description`,
-          pointsPossible: sql`excluded.points_possible`,
-          score: sql`excluded.score`,
-          grade: sql`excluded.grade`,
-          submissionComments: sql`excluded.submission_comments`,
           // Keep a local completion; otherwise adopt Canvas's submitted date.
           completedAt: sql`coalesce(${assignments.completedAt}, excluded.completed_at)`,
         },

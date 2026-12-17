@@ -72,22 +72,6 @@ try {
 
   await page.goto(`${BASE}/assignments`);
   await page.getByText("Lab report: osmosis").waitFor();
-  {
-    const labRow = page.locator("li").filter({ hasText: "Lab report: osmosis" });
-    await labRow.locator("summary").click();
-    ok(
-      await labRow.getByText("Write a full lab report about osmosis.").isVisible(),
-      "assignment description is imported as readable text",
-    );
-    ok(
-      await labRow.getByText("Include your hypothesis").isVisible(),
-      "description lists stay readable",
-    );
-    ok(
-      (await page.getByText(/alert\("xss"\)/).count()) === 0,
-      "unsafe script content from descriptions is stripped",
-    );
-  }
   ok((await page.getByText("Cell quiz").count()) === 0, "completed work is hidden by default");
   ok((await page.getByText("Unit 9 final project").count()) === 0, "far-future work is skipped");
   ok((await page.getByText("Old missing worksheet").count()) === 0, "stale missing work is skipped");
@@ -114,29 +98,6 @@ try {
     (await page.getByText("Old missing worksheet").count()) === 0,
     "past-due work beyond the grace window still stays out",
   );
-  {
-    const cellRow = page.locator("li").filter({ hasText: "Cell quiz" });
-    ok(await cellRow.getByText("18/20").isVisible(), "assignment grade and points are shown");
-    await cellRow.locator("summary").click();
-    ok(
-      await cellRow.getByText("Nice work on mitosis!").isVisible(),
-      "teacher submission comments are shown",
-    );
-    ok(await cellRow.getByText("Ms. Rivera").first().isVisible(), "comment author is shown");
-    ok(
-      await cellRow.getByText("Short quiz on cell structure.").isVisible(),
-      "graded assignment description is shown",
-    );
-  }
-
-  console.log("Course grades");
-  await page.goto(`${BASE}/courses`);
-  await page.getByText("Biology 101").waitFor();
-  ok(await page.getByText("Grade A · 94.5%").isVisible(), "letter grade and score are shown");
-  ok(await page.getByText("Grade 87.3%").isVisible(), "score-only grade is shown");
-  await page.locator('a[href^="/courses/"]').filter({ hasText: "Biology 101" }).click();
-  await page.getByText("Canvas grade A · 94.5%").waitFor();
-  ok(true, "course page shows the Canvas grade");
 
   console.log("Narrowing filters cleans up old imports");
   await importWithFilters({ days: 30, noDueDate: false, completed: false });
