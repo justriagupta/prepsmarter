@@ -6,9 +6,9 @@ import { dueBucket, dueLabel } from "@/lib/date";
 
 const BADGE_STYLES = {
   overdue: "bg-danger-soft text-danger border-danger/25",
-  today: "bg-[#f6ebe0] text-bark border-clay/30",
-  soon: "bg-forest/10 text-forest border-forest/25",
-  later: "bg-sage/30 text-olive border-moss/25",
+  today: "bg-peach-soft text-peach-deep border-peach/50",
+  soon: "bg-bluebird/10 text-bluebird border-bluebird/25",
+  later: "bg-cloud/30 text-navy border-periwinkle/25",
   none: "bg-stone-50 text-stone-500 border-stone-300",
 } as const;
 
@@ -55,8 +55,8 @@ export function AssignmentList({
                 aria-label={done ? "Mark as not done" : "Mark as done"}
                 className={`grid size-5 shrink-0 place-items-center rounded-full border-2 transition-colors ${
                   done
-                    ? "border-forest bg-forest text-white"
-                    : "border-stone-300 text-transparent hover:border-forest"
+                    ? "border-bluebird bg-bluebird text-white"
+                    : "border-stone-300 text-transparent hover:border-bluebird"
                 }`}
               >
                 <Check className="size-3" strokeWidth={3} />
@@ -75,7 +75,7 @@ export function AssignmentList({
                     target="_blank"
                     rel="noreferrer"
                     title="Open in Canvas"
-                    className="inline-flex max-w-full items-center gap-1 align-bottom hover:text-forest hover:underline"
+                    className="inline-flex max-w-full items-center gap-1 align-bottom hover:text-bluebird hover:underline"
                   >
                     <span className="truncate">{assignment.title}</span>
                     <ExternalLink className="size-3 shrink-0 text-stone-300" />

@@ -25,30 +25,30 @@ const TIER_STYLES: Record<
     glow: "bg-stone-200/40",
   },
   ember: {
-    card: "border-clay/25 bg-gradient-to-br from-[#f7ece2] via-[#fbf3ea] to-white",
-    label: "text-clay",
-    badge: "bg-[#f2e2d4]",
-    icon: "text-clay",
+    card: "border-peach-deep/25 bg-gradient-to-br from-peach-soft via-white to-white",
+    label: "text-peach-deep",
+    badge: "bg-peach-tint",
+    icon: "text-peach-deep",
     iconSize: "size-6",
-    bar: "bg-gradient-to-r from-clay to-bark",
-    glow: "bg-clay/20",
+    bar: "bg-gradient-to-r from-peach-deep to-coral",
+    glow: "bg-peach-deep/20",
   },
   blaze: {
-    card: "border-bark/30 bg-gradient-to-br from-[#f4e6d8] via-[#f8ede1] to-white",
-    label: "text-bark",
-    badge: "bg-[#f0dfcf]",
-    icon: "fill-clay/30 text-bark",
+    card: "border-coral/30 bg-gradient-to-br from-coral-soft via-white to-peach-soft",
+    label: "text-coral",
+    badge: "bg-blush/25",
+    icon: "fill-peach-deep/30 text-coral",
     iconSize: "size-7",
-    bar: "bg-gradient-to-r from-bark to-clay",
-    glow: "bg-bark/20",
+    bar: "bg-gradient-to-r from-coral to-peach-deep",
+    glow: "bg-coral/20",
   },
   wildfire: {
-    card: "border-danger/25 bg-gradient-to-br from-danger-soft via-[#f8ece4] to-stone-50",
+    card: "border-danger/25 bg-gradient-to-br from-danger-soft via-coral-soft to-white",
     label: "text-danger",
-    badge: "bg-[#f3dfd8]",
+    badge: "bg-danger-soft",
     icon: "fill-danger/25 text-danger",
     iconSize: "size-8",
-    bar: "bg-gradient-to-r from-danger via-clay to-bark",
+    bar: "bg-gradient-to-r from-danger via-peach-deep to-coral",
     glow: "bg-danger/20",
   },
 };
@@ -112,8 +112,8 @@ export function StreakCard({ streak }: { streak: StreakSummary }) {
                     ? tier.key === "wildfire"
                       ? "bg-danger"
                       : tier.key === "blaze"
-                        ? "bg-bark"
-                        : "bg-clay"
+                        ? "bg-coral"
+                        : "bg-peach-deep"
                     : "bg-stone-200"
                 } ${isToday ? "ring-2 ring-stone-400/50 ring-offset-1" : ""}`}
                 title={day}

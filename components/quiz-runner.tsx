@@ -151,11 +151,11 @@ export function QuizRunner({
 
     const badge =
       percent === 100
-        ? { icon: Trophy, label: "Perfect score", className: "from-bark to-clay" }
+        ? { icon: Trophy, label: "Perfect score", className: "from-coral to-peach-deep" }
         : percent >= 90
-          ? { icon: Sparkles, label: "Excellent", className: "from-forest to-success" }
+          ? { icon: Sparkles, label: "Excellent", className: "from-bluebird to-success" }
           : percent >= 70
-            ? { icon: Flame, label: "Solid work", className: "from-moss to-olive" }
+            ? { icon: Flame, label: "Solid work", className: "from-periwinkle to-navy" }
             : { icon: Target, label: "Keep going", className: "from-stone-400 to-stone-500" };
 
     const message =
@@ -172,8 +172,8 @@ export function QuizRunner({
     return (
       <div className="anim-slide-up mx-auto flex min-h-[calc(100dvh-4rem)] w-full max-w-xl items-center">
         <div className="relative w-full overflow-hidden rounded-3xl border border-stone-200 bg-white p-8 text-center shadow-sm">
-          <div className="pointer-events-none absolute -left-16 -top-20 size-56 rounded-full bg-sage/40 blur-3xl" />
-          <div className="pointer-events-none absolute -bottom-24 -right-16 size-56 rounded-full bg-clay/10 blur-3xl" />
+          <div className="pointer-events-none absolute -left-16 -top-20 size-56 rounded-full bg-cloud/40 blur-3xl" />
+          <div className="pointer-events-none absolute -bottom-24 -right-16 size-56 rounded-full bg-peach-deep/10 blur-3xl" />
 
           <div className="relative">
             <p className="text-xs font-medium uppercase tracking-wider text-stone-400">
@@ -184,9 +184,9 @@ export function QuizRunner({
               <svg viewBox="0 0 120 120" className="size-full -rotate-90">
                 <defs>
                   <linearGradient id="quiz-ring" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stopColor="#1f6f54" />
-                    <stop offset="55%" stopColor="#2f7d5c" />
-                    <stop offset="100%" stopColor="#656d4a" />
+                    <stop offset="0%" stopColor="#3565ea" />
+                    <stop offset="55%" stopColor="#20aebd" />
+                    <stop offset="100%" stopColor="#5665d8" />
                   </linearGradient>
                 </defs>
                 <circle
@@ -194,7 +194,7 @@ export function QuizRunner({
                   cy="60"
                   r={radius}
                   fill="none"
-                  stroke="#e2d9c6"
+                  stroke="#dde6fa"
                   strokeWidth="11"
                 />
                 <circle
@@ -245,12 +245,12 @@ export function QuizRunner({
               )}
               {!isNewBest && previousBest !== null && (
                 <span className="inline-flex items-center gap-1 rounded-full border border-stone-200 bg-stone-50 px-2.5 py-1 font-medium text-stone-600">
-                  <Trophy className="size-3.5 text-bark" />
+                  <Trophy className="size-3.5 text-coral" />
                   Personal best: {previousBest}%
                 </span>
               )}
               {bestCombo >= 2 && (
-                <span className="inline-flex items-center gap-1 rounded-full border border-clay/30 bg-[#f6ebe0] px-2.5 py-1 font-medium text-bark">
+                <span className="inline-flex items-center gap-1 rounded-full border border-peach-deep/30 bg-peach-soft px-2.5 py-1 font-medium text-coral">
                   <Zap className="size-3.5" />
                   Best run: {bestCombo} in a row
                 </span>
@@ -298,7 +298,7 @@ export function QuizRunner({
           {combo >= 2 && (
             <span
               key={combo}
-              className="anim-pop inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-clay to-bark px-2.5 py-1 text-[11px] font-bold text-white shadow-sm shadow-clay/25"
+              className="anim-pop inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-peach-deep to-coral px-2.5 py-1 text-[11px] font-bold text-white shadow-sm shadow-peach-deep/25"
             >
               <Zap className="size-3.5" />
               {combo} in a row
@@ -320,7 +320,7 @@ export function QuizRunner({
 
       <div className="h-2 overflow-hidden rounded-full bg-stone-200">
         <div
-          className="h-full rounded-full bg-forest transition-all duration-500 ease-out"
+          className="h-full rounded-full bg-bluebird transition-all duration-500 ease-out"
           style={{ width: `${progress}%` }}
         />
       </div>
@@ -350,7 +350,7 @@ export function QuizRunner({
             const correct = option === question.answer;
 
             const state = !revealed
-              ? "border-stone-200 bg-white hover:-translate-y-0.5 hover:border-forest/40 hover:bg-sage/25 hover:shadow-sm active:translate-y-0"
+              ? "border-stone-200 bg-white hover:-translate-y-0.5 hover:border-bluebird/40 hover:bg-cloud/25 hover:shadow-sm active:translate-y-0"
               : correct
                 ? "border-success/60 bg-success-soft text-ink shadow-sm shadow-success/10"
                 : chosen
@@ -358,7 +358,7 @@ export function QuizRunner({
                   : "border-stone-200 bg-white/60 text-stone-400 opacity-60";
 
             const badge = !revealed
-              ? "border-stone-200 bg-stone-50 text-stone-500 group-hover:border-forest/40 group-hover:bg-white group-hover:text-forest"
+              ? "border-stone-200 bg-stone-50 text-stone-500 group-hover:border-bluebird/40 group-hover:bg-white group-hover:text-bluebird"
               : correct
                 ? "border-success bg-success text-white"
                 : chosen

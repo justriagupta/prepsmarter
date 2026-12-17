@@ -19,20 +19,20 @@ export function AssignmentForm({
         required
         maxLength={200}
         placeholder="What do you need to do?"
-        className="h-9 w-full min-w-0 rounded-lg border border-stone-300 bg-white px-3 text-sm outline-none placeholder:text-stone-400 focus:border-forest focus:ring-2 focus:ring-forest/15"
+        className="h-9 w-full min-w-0 rounded-lg border border-stone-300 bg-white px-3 text-sm outline-none placeholder:text-stone-400 focus:border-bluebird focus:ring-2 focus:ring-bluebird/15"
       />
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
         <input
           type="datetime-local"
           name="dueAt"
           aria-label="Due date"
-          className="h-9 w-full min-w-0 rounded-lg border border-stone-300 bg-white px-2.5 text-sm text-stone-700 outline-none focus:border-forest focus:ring-2 focus:ring-forest/15"
+          className="h-9 w-full min-w-0 rounded-lg border border-stone-300 bg-white px-2.5 text-sm text-stone-700 outline-none focus:border-bluebird focus:ring-2 focus:ring-bluebird/15"
         />
         <select
           name="courseId"
           defaultValue={defaultCourseId}
           aria-label="Course"
-          className="h-9 w-full min-w-0 rounded-lg border border-stone-300 bg-white px-2.5 text-sm text-stone-700 outline-none focus:border-forest focus:ring-2 focus:ring-forest/15"
+          className="h-9 w-full min-w-0 rounded-lg border border-stone-300 bg-white px-2.5 text-sm text-stone-700 outline-none focus:border-bluebird focus:ring-2 focus:ring-bluebird/15"
         >
           <option value="">No course</option>
           {courses.map((course) => (

@@ -41,7 +41,7 @@ export default async function CoursesPage() {
         <div className="min-w-0 lg:col-span-2">
           {courseRows.length === 0 ? (
             <div className="rounded-2xl border border-line bg-white p-10 text-center">
-              <span className="mx-auto grid size-12 place-items-center rounded-2xl bg-forest/10 text-forest ring-1 ring-forest/15">
+              <span className="mx-auto grid size-12 place-items-center rounded-2xl bg-bluebird/10 text-bluebird ring-1 ring-bluebird/15">
                 <GraduationCap className="size-6" />
               </span>
               <p className="mt-3 text-sm font-medium">No courses yet</p>

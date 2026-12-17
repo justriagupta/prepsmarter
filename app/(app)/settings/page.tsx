@@ -73,7 +73,7 @@ export default async function SettingsPage() {
 
           <section className="rounded-2xl border border-stone-200 bg-white p-5">
             <h2 className="flex items-center gap-2 text-sm font-semibold">
-              <Sparkles className="size-4 text-forest" />
+              <Sparkles className="size-4 text-bluebird" />
               What gets imported
             </h2>
             <ul className="mt-3 space-y-2 text-sm text-stone-600">
@@ -85,7 +85,7 @@ export default async function SettingsPage() {
 
           <section className="rounded-2xl border border-stone-200 bg-white p-5">
             <h2 className="flex items-center gap-2 text-sm font-semibold">
-              <RefreshCw className="size-4 text-forest" />
+              <RefreshCw className="size-4 text-bluebird" />
               One-way sync
             </h2>
             <p className="mt-2 text-sm text-stone-600">
@@ -96,7 +96,7 @@ export default async function SettingsPage() {
 
           <section className="rounded-2xl border border-stone-200 bg-white p-5">
             <h2 className="flex items-center gap-2 text-sm font-semibold">
-              <Lock className="size-4 text-clay" />
+              <Lock className="size-4 text-peach-deep" />
               Your token
             </h2>
             <p className="mt-2 text-sm text-stone-600">

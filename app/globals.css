@@ -6,51 +6,63 @@
 }
 
 @theme {
-  /* Emerald & Oat palette */
-  --color-paper: #f5f0e4;
-  --color-surface: #fffdf8;
-  --color-ink: #333d29;
-  --color-moss: #656d4a;
-  --color-olive: #414833;
-  --color-forest: #1f6f54;
-  --color-forest-dark: #185a44;
-  --color-sage: #c2c5aa;
-  --color-sage-deep: #a4ac86;
-  --color-tan: #b6ad90;
-  --color-bark: #7f4f24;
-  --color-clay: #936639;
-  --color-line: #ddd4c2;
-  --color-success: #2f7d5c;
-  --color-success-soft: #eaf2ed;
-  --color-danger: #9c3d2e;
-  --color-danger-soft: #f7ebe6;
+  /* Bluebird & Peach palette — bright, airy, and easy on the eyes. */
+  --color-paper: #f4f8ff;
+  --color-surface: #ffffff;
+  --color-ink: #253252;
 
-  /* Course label tones, kept within the Emerald & Oat family. */
-  --color-pine: #185a44;
-  --color-spruce: #3f6f6a;
-  --color-eucalyptus: #5f8a7a;
-  --color-sage-moss: #8f9a6f;
-  --color-ochre: #b08a4a;
-  --color-sand: #a68a64;
-  --color-rosewood: #a65d4e;
-  --color-rosewood-dark: #8a4a3c;
-  --color-slate: #4f625c;
+  /* Primary blues */
+  --color-bluebird: #3262e8;
+  --color-bluebird-dark: #2a52c9;
+  --color-bluebird-soft: #e9f1ff;
+  --color-periwinkle: #4d5cd2;
+  --color-navy: #27345c;
+  --color-cloud: #dbe8ff;
+  --color-sky: #a9c9ff;
+  --color-sky-blue: #2e9eef;
 
-  /* Warm neutral ramp so stone utilities match the paper palette. */
-  --color-stone-50: #f7f3e8;
-  --color-stone-100: #f0e9da;
-  --color-stone-200: #e2d9c6;
-  --color-stone-300: #cec2aa;
-  --color-stone-400: #a99d85;
-  --color-stone-500: #6f6a57;
-  --color-stone-600: #656d4a;
-  --color-stone-700: #4f563c;
-  --color-stone-800: #414833;
-  --color-stone-900: #333d29;
-  --color-stone-950: #283020;
+  /* Warm accents */
+  --color-sand: #e8c4a2;
+  --color-peach: #ff9a6b;
+  --color-peach-soft: #fff0e6;
+  --color-peach-tint: #ffe3d1;
+  --color-peach-deep: #a8512a;
+  --color-apricot: #f0a03a;
+  --color-butter: #e7b93b;
+  --color-coral: #c03f59;
+  --color-coral-dark: #a8324b;
+  --color-coral-soft: #ffe9ee;
 
-  /* Cards and button text use warm off-white instead of pure white. */
-  --color-white: #fffdf8;
+  /* Supporting accents for course labels and highlights */
+  --color-aqua: #20aebd;
+  --color-lilac: #8f7ff0;
+  --color-orchid: #bd6fe5;
+  --color-blush: #ee7fa6;
+  --color-rose: #e04d70;
+  --color-slate: #5c6e91;
+
+  --color-line: #dfe7fb;
+  --color-success: #0a7682;
+  --color-success-soft: #e2f7f9;
+  --color-success-tint: #c9eef2;
+  --color-danger: #c23350;
+  --color-danger-soft: #ffe8ed;
+  --color-danger-tint: #ffd6de;
+
+  /* Cool neutral ramp so stone utilities match the bright blue-white paper. */
+  --color-stone-50: #f7faff;
+  --color-stone-100: #eef4ff;
+  --color-stone-200: #dde6fa;
+  --color-stone-300: #c5d2ee;
+  --color-stone-400: #8a98b8;
+  --color-stone-500: #5f6e92;
+  --color-stone-600: #4c5b80;
+  --color-stone-700: #3b496c;
+  --color-stone-800: #2f3c5c;
+  --color-stone-900: #253252;
+  --color-stone-950: #1b2640;
+
+  --color-white: #ffffff;
 }
 
 :root {
@@ -60,9 +72,9 @@
 body {
   background-color: var(--color-paper);
   background-image:
-    radial-gradient(55rem 32rem at 105% -8%, color-mix(in srgb, var(--color-sage) 52%, transparent), transparent 64%),
-    radial-gradient(42rem 28rem at -12% 4%, color-mix(in srgb, var(--color-forest) 9%, transparent), transparent 60%),
-    radial-gradient(46rem 30rem at 45% 112%, color-mix(in srgb, var(--color-tan) 44%, transparent), transparent 62%);
+    radial-gradient(55rem 32rem at 105% -8%, color-mix(in srgb, var(--color-sky) 62%, transparent), transparent 64%),
+    radial-gradient(42rem 28rem at -12% 4%, color-mix(in srgb, var(--color-peach) 22%, transparent), transparent 60%),
+    radial-gradient(46rem 30rem at 45% 112%, color-mix(in srgb, var(--color-cloud) 78%, transparent), transparent 62%);
   background-attachment: fixed;
   color: var(--color-ink);
   font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
@@ -70,7 +82,8 @@ body {
 }
 
 ::selection {
-  background-color: var(--color-sage);
+  background-color: var(--color-sky);
+  color: var(--color-navy);
 }
 
 input[type="datetime-local"]::-webkit-calendar-picker-indicator {
