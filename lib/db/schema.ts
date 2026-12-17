@@ -1,4 +1,15 @@
-import { boolean, index, integer, pgTable, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
+import {
+  boolean,
+  doublePrecision,
+  index,
+  integer,
+  jsonb,
+  pgTable,
+  text,
+  timestamp,
+  uniqueIndex,
+} from "drizzle-orm/pg-core";
+import type { CanvasSubmissionComment } from "../canvas-shared";
 import { user } from "./auth-schema";
 
 export * from "./auth-schema";
@@ -37,6 +48,8 @@ export const courses = pgTable(
     name: text("name").notNull(),
     color: text("color").notNull().default("indigo"),
     canvasCourseId: text("canvas_course_id"),
+    grade: text("grade"),
+    gradeScore: doublePrecision("grade_score"),
     createdAt: createdAt(),
   },
   (table) => [
@@ -59,6 +72,11 @@ export const assignments = pgTable(
     completedAt: timestamp("completed_at", { withTimezone: true }),
     canvasAssignmentId: text("canvas_assignment_id"),
     canvasUrl: text("canvas_url"),
+    description: text("description"),
+    pointsPossible: doublePrecision("points_possible"),
+    score: doublePrecision("score"),
+    grade: text("grade"),
+    submissionComments: jsonb("submission_comments").$type<CanvasSubmissionComment[]>(),
     createdAt: createdAt(),
   },
   (table) => [

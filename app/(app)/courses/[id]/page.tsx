@@ -7,6 +7,7 @@ import { AssignmentForm } from "@/components/assignment-form";
 import { AssignmentList } from "@/components/assignment-list";
 import { DeckCard } from "@/components/deck-card";
 import { DeckForm } from "@/components/deck-form";
+import { formatCourseGrade } from "@/lib/canvas-shared";
 import { courseColor } from "@/lib/colors";
 import { db } from "@/lib/db";
 import { assignments, cards, courses, decks } from "@/lib/db/schema";
@@ -72,6 +73,7 @@ export default async function CoursePage({ params }: { params: Promise<{ id: str
   const open = openAssignments;
   const completedCount = Number(completedCountRow[0]?.value ?? 0);
   const c = courseColor(course.color);
+  const gradeLabel = formatCourseGrade(course.grade, course.gradeScore);
 
   return (
     <div className="flex flex-col gap-6">
@@ -101,9 +103,16 @@ export default async function CoursePage({ params }: { params: Promise<{ id: str
               </button>
             </form>
           </div>
-          <p className="mt-1 text-sm text-stone-600">
-            {open.length} open · {completedCount} completed · {deckRows.length} deck
-            {deckRows.length === 1 ? "" : "s"}
+          <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-stone-600">
+            <span>
+              {open.length} open · {completedCount} completed · {deckRows.length} deck
+              {deckRows.length === 1 ? "" : "s"}
+            </span>
+            {gradeLabel && (
+              <span className="rounded-full border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-xs font-semibold text-indigo-700">
+                Canvas grade {gradeLabel}
+              </span>
+            )}
           </p>
         </div>
       </div>
