@@ -41,13 +41,13 @@ function GoalRing({ goal }: { goal: DailyGoalSummary }) {
             {goal.complete ? (
               <>
                 <stop offset="0%" stopColor="var(--color-success)" />
-                <stop offset="100%" stopColor="var(--color-bluebird)" />
+                <stop offset="100%" stopColor="var(--color-berry)" />
               </>
             ) : (
               <>
-                <stop offset="0%" stopColor="var(--color-bluebird)" />
-                <stop offset="55%" stopColor="#5b93f5" />
-                <stop offset="100%" stopColor="var(--color-periwinkle)" />
+                <stop offset="0%" stopColor="var(--color-berry)" />
+                <stop offset="55%" stopColor="#e16a52" />
+                <stop offset="100%" stopColor="var(--color-mulberry)" />
               </>
             )}
           </linearGradient>
@@ -110,12 +110,12 @@ export function DailyGoalCard({
       className={`relative flex h-full flex-col justify-center overflow-hidden rounded-2xl border p-4 ${
         goal.complete
           ? "border-success/25 bg-gradient-to-br from-success-soft via-stone-50 to-white"
-          : "border-bluebird/20 bg-gradient-to-br from-cloud/35 via-stone-50 to-white"
+          : "border-berry/20 bg-gradient-to-br from-petal/35 via-stone-50 to-white"
       }`}
     >
       <div
         className={`pointer-events-none absolute -right-8 -top-10 size-28 rounded-full blur-2xl ${
-          goal.complete ? "bg-success/15" : "bg-cloud/45"
+          goal.complete ? "bg-success/15" : "bg-petal/45"
         }`}
       />
 
@@ -126,7 +126,7 @@ export function DailyGoalCard({
           <h2
             id="daily-goal-title"
             className={`text-xs font-medium uppercase tracking-wide ${
-              goal.complete ? "text-success" : "text-bluebird"
+              goal.complete ? "text-success" : "text-berry"
             }`}
           >
             Today&apos;s goal
@@ -148,8 +148,8 @@ export function DailyGoalCard({
             href="/flashcards"
             className={`mt-2 inline-flex items-center gap-1 text-xs font-semibold transition-colors ${
               goal.complete
-                ? "text-success hover:text-bluebird"
-                : "text-bluebird hover:text-bluebird-dark"
+                ? "text-success hover:text-berry"
+                : "text-berry hover:text-berry-dark"
             }`}
           >
             {goal.complete ? "Go further" : "Start now"}

@@ -62,7 +62,7 @@ const RATINGS: {
     key: "hard",
     label: "Hard",
     hint: "2",
-    className: "border-peach-deep/30 bg-peach-soft text-peach-deep hover:bg-peach-tint",
+    className: "border-terracotta/30 bg-peach-soft text-terracotta hover:bg-peach-tint",
   },
   {
     key: "good",
@@ -74,7 +74,7 @@ const RATINGS: {
     key: "easy",
     label: "Easy",
     hint: "4",
-    className: "border-bluebird/25 bg-bluebird/10 text-bluebird hover:bg-bluebird/15",
+    className: "border-berry/25 bg-berry/10 text-berry hover:bg-berry/15",
   },
 ];
 
@@ -118,7 +118,7 @@ function QuestionHeader({
   return (
     <div className="flex flex-wrap items-center justify-between gap-2">
       <p className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-stone-400">
-        <Icon className="size-3.5 text-bluebird" />
+        <Icon className="size-3.5 text-berry" />
         {CHALLENGE_TYPE_LABELS[type]}
       </p>
       <SourceChip source={source} />
@@ -186,14 +186,14 @@ function MultipleChoiceQuestion({
           const chosen = selected === option;
           const correct = option === item.answer;
           const state = !revealed
-            ? "border-stone-200 bg-white hover:-translate-y-0.5 hover:border-bluebird/40 hover:bg-cloud/20 hover:shadow-sm active:translate-y-0"
+            ? "border-stone-200 bg-white hover:-translate-y-0.5 hover:border-berry/40 hover:bg-petal/20 hover:shadow-sm active:translate-y-0"
             : correct
               ? "border-success/60 bg-success-soft text-ink shadow-sm shadow-success/10"
               : chosen
                 ? "anim-shake border-danger/60 bg-danger-soft text-danger"
                 : "border-stone-200 bg-white/60 text-stone-400 opacity-60";
           const badge = !revealed
-            ? "border-stone-200 bg-stone-50 text-stone-500 group-hover:border-bluebird/40 group-hover:bg-white group-hover:text-bluebird"
+            ? "border-stone-200 bg-stone-50 text-stone-500 group-hover:border-berry/40 group-hover:bg-white group-hover:text-berry"
             : correct
               ? "border-success bg-success text-white"
               : chosen
@@ -301,7 +301,7 @@ function FillBlankQuestion({
                     ? correct
                       ? "border-success"
                       : "border-danger/70"
-                    : "border-bluebird/60"
+                    : "border-berry/60"
                 }`}
               >
                 &nbsp;
@@ -341,7 +341,7 @@ function FillBlankQuestion({
                 ? correct
                   ? "border-success/60 text-ink"
                   : "anim-shake border-danger/60 text-danger"
-                : "border-stone-200 focus:border-bluebird focus:ring-4 focus:ring-bluebird/10"
+                : "border-stone-200 focus:border-berry focus:ring-4 focus:ring-berry/10"
             }`}
           />
           {!checked ? (
@@ -450,9 +450,9 @@ function MatchingQuestion({
     }
     if (isWrong) return "anim-shake border-danger/60 bg-danger-soft text-danger";
     if (isSelected) {
-      return "border-bluebird bg-cloud/35 text-navy shadow-sm ring-4 ring-bluebird/10";
+      return "border-berry bg-petal/35 text-cocoa shadow-sm ring-4 ring-berry/10";
     }
-    return "border-stone-200 bg-white hover:-translate-y-0.5 hover:border-bluebird/40 hover:bg-cloud/20 hover:shadow-sm active:translate-y-0";
+    return "border-stone-200 bg-white hover:-translate-y-0.5 hover:border-berry/40 hover:bg-petal/20 hover:shadow-sm active:translate-y-0";
   };
 
   return (
@@ -529,7 +529,7 @@ function MatchingQuestion({
         <div className="anim-rise mt-5 flex items-center justify-between gap-3">
           <p
             className={`text-sm font-medium ${
-              mistakes.size === 0 ? "text-success" : "text-coral"
+              mistakes.size === 0 ? "text-success" : "text-amber"
             }`}
           >
             {mistakes.size === 0
@@ -621,9 +621,9 @@ function FlashcardQuestion({
         >
           <div
             aria-hidden="true"
-            className="col-start-1 row-start-1 flex min-h-60 flex-col items-center justify-center rounded-2xl border border-line bg-white px-6 py-8 text-center shadow-sm transition-colors [backface-visibility:hidden] group-hover:border-bluebird/30 group-hover:shadow-lg group-hover:shadow-bluebird/10"
+            className="col-start-1 row-start-1 flex min-h-60 flex-col items-center justify-center rounded-2xl border border-line bg-white px-6 py-8 text-center shadow-sm transition-colors [backface-visibility:hidden] group-hover:border-berry/30 group-hover:shadow-lg group-hover:shadow-berry/10"
           >
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-bluebird">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-berry">
               Question
             </span>
             <span className="mt-3 whitespace-pre-wrap text-lg font-medium leading-relaxed">
@@ -675,7 +675,7 @@ function FlashcardQuestion({
             className={`text-sm font-medium ${
               rated === "good" || rated === "easy"
                 ? "text-success"
-                : "text-coral"
+                : "text-amber"
             }`}
           >
             {rated === "easy"
@@ -824,21 +824,21 @@ export function DailyChallengeRunner({
     const percent = total > 0 ? Math.round((correct / total) * 100) : 0;
     const badge =
       percent === 100
-        ? { icon: Trophy, label: "Perfect mix", className: "from-coral to-peach-deep" }
+        ? { icon: Trophy, label: "Perfect mix", className: "from-amber to-terracotta" }
         : percent >= 80
-          ? { icon: Sparkles, label: "Sharp work", className: "from-bluebird to-success" }
+          ? { icon: Sparkles, label: "Sharp work", className: "from-berry to-success" }
           : percent >= 60
-            ? { icon: Flame, label: "Solid effort", className: "from-periwinkle to-navy" }
+            ? { icon: Flame, label: "Solid effort", className: "from-mulberry to-cocoa" }
             : { icon: Target, label: "Keep going", className: "from-stone-400 to-stone-500" };
 
     const ring =
       percent === 100
-        ? { from: "#c7445f", to: "#ad562e" }
+        ? { from: "#c42058", to: "#8f2d52" }
         : percent >= 80
-          ? { from: "#3565ea", to: "#0b7c88" }
+          ? { from: "#c42058", to: "#1c6bb8" }
           : percent >= 60
-            ? { from: "#5665d8", to: "#27345c" }
-            : { from: "#c73a55", to: "#ad562e" };
+            ? { from: "#8f2d52", to: "#33242b" }
+            : { from: "#b3372d", to: "#a84e2c" };
 
     const radius = 54;
     const circumference = 2 * Math.PI * radius;
@@ -846,12 +846,12 @@ export function DailyChallengeRunner({
 
     return (
       <div className="anim-slide-up mx-auto flex min-h-[calc(100dvh-4rem)] w-full max-w-xl items-center">
-        <div className="relative w-full overflow-hidden rounded-3xl border border-line bg-gradient-to-br from-white via-white to-cloud/25 p-8 text-center shadow-sm">
-          <div className="pointer-events-none absolute -left-16 -top-20 size-56 rounded-full bg-cloud/35 blur-3xl" />
-          <div className="pointer-events-none absolute -bottom-24 -right-16 size-56 rounded-full bg-peach-deep/10 blur-3xl" />
+        <div className="relative w-full overflow-hidden rounded-3xl border border-line bg-gradient-to-br from-white via-white to-petal/25 p-8 text-center shadow-sm">
+          <div className="pointer-events-none absolute -left-16 -top-20 size-56 rounded-full bg-petal/35 blur-3xl" />
+          <div className="pointer-events-none absolute -bottom-24 -right-16 size-56 rounded-full bg-terracotta/10 blur-3xl" />
 
           <div className="relative">
-            <p className="text-xs font-medium uppercase tracking-wider text-bluebird">
+            <p className="text-xs font-medium uppercase tracking-wider text-berry">
               Daily Challenge
             </p>
 
@@ -868,7 +868,7 @@ export function DailyChallengeRunner({
                   cy="60"
                   r={radius}
                   fill="none"
-                  stroke="#dde6fa"
+                  stroke="#f0e0dc"
                   strokeWidth="11"
                 />
                 <circle
@@ -923,7 +923,7 @@ export function DailyChallengeRunner({
             </p>
 
             {bestCombo >= 2 && (
-              <span className="mt-4 inline-flex items-center gap-1 rounded-full border border-peach-deep/30 bg-peach-soft px-2.5 py-1 text-xs font-medium text-coral">
+              <span className="mt-4 inline-flex items-center gap-1 rounded-full border border-terracotta/30 bg-peach-soft px-2.5 py-1 text-xs font-medium text-amber">
                 <Zap className="size-3.5" />
                 Best run: {bestCombo} in a row
               </span>
@@ -944,7 +944,7 @@ export function DailyChallengeRunner({
             </div>
 
             <p className="mt-4 inline-flex items-center gap-1 text-xs text-stone-400">
-              <Flame className="size-3 text-peach-deep" />
+              <Flame className="size-3 text-terracotta" />
               Today&apos;s streak is safe.
             </p>
           </div>
@@ -970,14 +970,14 @@ export function DailyChallengeRunner({
           href="/dashboard"
           className="inline-flex items-center gap-1.5 truncate font-medium hover:text-stone-800"
         >
-          <Brain className="size-4 text-bluebird" />
+          <Brain className="size-4 text-berry" />
           Daily Challenge
         </Link>
         <div className="flex items-center gap-2.5">
           {combo >= 2 && (
             <span
               key={combo}
-              className="anim-pop inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-peach-deep to-coral px-2.5 py-1 text-[11px] font-bold text-white shadow-sm shadow-peach-deep/25"
+              className="anim-pop inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-terracotta to-amber px-2.5 py-1 text-[11px] font-bold text-white shadow-sm shadow-terracotta/25"
             >
               <Zap className="size-3.5" />
               {combo} in a row
@@ -999,7 +999,7 @@ export function DailyChallengeRunner({
 
       <div className="h-2 overflow-hidden rounded-full bg-stone-200">
         <div
-          className="h-full rounded-full bg-bluebird transition-all duration-500 ease-out"
+          className="h-full rounded-full bg-berry transition-all duration-500 ease-out"
           style={{ width: `${((index + 0.15) / items.length) * 100}%` }}
         />
       </div>
@@ -1008,7 +1008,7 @@ export function DailyChallengeRunner({
         key={item.id}
         data-testid="challenge-question"
         data-challenge-type={item.type}
-        className="anim-slide-up mt-5 rounded-3xl border border-line bg-gradient-to-br from-white via-white to-cloud/15 p-6 shadow-sm"
+        className="anim-slide-up mt-5 rounded-3xl border border-line bg-gradient-to-br from-white via-white to-petal/15 p-6 shadow-sm"
       >
         {item.type === "multiple-choice" && (
           <MultipleChoiceQuestion

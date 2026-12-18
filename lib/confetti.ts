@@ -12,12 +12,12 @@ type Particle = {
 };
 
 const COLORS = [
-  "#3565ea",
-  "#2e9eef",
-  "#e04d70",
-  "#ff9a6b",
-  "#20aebd",
-  "#e7b93b",
+  "#c42058",
+  "#e16a52",
+  "#f4c64f",
+  "#8f2d52",
+  "#ef8fa8",
+  "#2f8fcf",
 ];
 
 /**

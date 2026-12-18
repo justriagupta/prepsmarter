@@ -15,25 +15,25 @@ const FEATURES = [
     icon: CalendarCheck,
     title: "Everything that's due, in one place",
     body: "Add courses and assignments once. See what's overdue, due today, and coming up without opening five different portals.",
-    tint: "bg-bluebird/10 text-bluebird",
+    tint: "bg-berry/10 text-berry",
   },
   {
     icon: Flame,
     title: "A streak that means something",
     body: "Your streak grows when you actually study — finish an assignment or review cards — not when you merely log in.",
-    tint: "bg-peach-soft text-peach-deep",
+    tint: "bg-peach-soft text-terracotta",
   },
   {
     icon: Layers,
     title: "Flashcards with instant quizzes",
     body: "Build decks as you go, then turn any deck into a multiple-choice quiz using your own cards as distractors.",
-    tint: "bg-coral/10 text-coral",
+    tint: "bg-amber/10 text-amber",
   },
   {
     icon: Timer,
     title: "Built for short sessions",
     body: "A five-minute review still counts. Small, repeatable study beats one caffeine-fueled night before the exam.",
-    tint: "bg-cloud/40 text-navy",
+    tint: "bg-petal/40 text-cocoa",
   },
 ];
 
@@ -47,7 +47,7 @@ export default async function LandingPage() {
     <div className="min-h-dvh overflow-x-clip">
       <header className="mx-auto flex h-16 w-full max-w-5xl items-center justify-between px-4 sm:px-6">
         <div className="flex shrink-0 items-center gap-2">
-          <span className="grid size-8 place-items-center rounded-xl bg-gradient-to-br from-bluebird to-periwinkle text-white shadow-lg shadow-bluebird/20">
+          <span className="grid size-8 place-items-center rounded-xl bg-gradient-to-br from-berry to-mulberry text-white shadow-lg shadow-berry/20">
             <Flame className="size-4.5" />
           </span>
           <span className="font-semibold tracking-tight">PrepSmarter</span>
@@ -61,7 +61,7 @@ export default async function LandingPage() {
           </Link>
           <Link
             href="/signup"
-            className="whitespace-nowrap rounded-lg bg-bluebird px-3 py-2 text-sm font-medium text-white shadow-sm shadow-bluebird/20 hover:bg-bluebird-dark sm:px-3.5"
+            className="whitespace-nowrap rounded-lg bg-berry px-3 py-2 text-sm font-medium text-white shadow-sm shadow-berry/20 hover:bg-berry-dark sm:px-3.5"
           >
             Get started
           </Link>
@@ -70,14 +70,14 @@ export default async function LandingPage() {
 
       <main className="mx-auto w-full max-w-5xl px-4 sm:px-6">
         <section className="relative py-16 text-center sm:py-24">
-          <div className="pointer-events-none absolute left-1/2 top-0 -z-10 size-[34rem] -translate-x-1/2 rounded-full bg-gradient-to-br from-cloud/60 via-sand/35 to-peach-deep/15 blur-3xl" />
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-bluebird/20 bg-white/70 px-3 py-1 text-xs font-medium text-bluebird backdrop-blur">
+          <div className="pointer-events-none absolute left-1/2 top-0 -z-10 size-[34rem] -translate-x-1/2 rounded-full bg-gradient-to-br from-petal/60 via-sand/35 to-terracotta/15 blur-3xl" />
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-berry/20 bg-white/70 px-3 py-1 text-xs font-medium text-berry backdrop-blur">
             <Sparkles className="size-3.5" />
             Built for students who are tired of forgetting
           </span>
           <h1 className="mx-auto mt-5 max-w-2xl text-balance text-4xl font-semibold tracking-tight sm:text-5xl">
             Study smarter.{" "}
-            <span className="bg-gradient-to-r from-bluebird via-success to-periwinkle bg-clip-text text-transparent">
+            <span className="bg-gradient-to-r from-berry via-terracotta to-mulberry bg-clip-text text-transparent">
               Show up every day.
             </span>
           </h1>
@@ -88,14 +88,14 @@ export default async function LandingPage() {
           <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <Link
               href="/signup"
-              className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-bluebird px-5 text-sm font-medium text-white shadow-lg shadow-bluebird/20 transition-all hover:-translate-y-0.5 hover:bg-bluebird-dark hover:shadow-xl hover:shadow-bluebird/25 sm:w-auto"
+              className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-berry px-5 text-sm font-medium text-white shadow-lg shadow-berry/20 transition-all hover:-translate-y-0.5 hover:bg-berry-dark hover:shadow-xl hover:shadow-berry/25 sm:w-auto"
             >
               Start studying free
               <ArrowRight className="size-4" />
             </Link>
             <Link
               href="/login"
-              className="inline-flex h-11 w-full items-center justify-center rounded-xl border border-sand bg-white/80 px-5 text-sm font-medium text-stone-700 backdrop-blur transition-colors hover:border-bluebird/30 hover:bg-white sm:w-auto"
+              className="inline-flex h-11 w-full items-center justify-center rounded-xl border border-sand bg-white/80 px-5 text-sm font-medium text-stone-700 backdrop-blur transition-colors hover:border-berry/30 hover:bg-white sm:w-auto"
             >
               I already have an account
             </Link>
@@ -106,7 +106,7 @@ export default async function LandingPage() {
           {FEATURES.map(({ icon: Icon, title, body, tint }) => (
             <div
               key={title}
-              className="group rounded-2xl border border-line bg-white/80 p-5 backdrop-blur transition-all hover:-translate-y-0.5 hover:border-sand hover:shadow-lg hover:shadow-cloud/30"
+              className="group rounded-2xl border border-line bg-white/80 p-5 backdrop-blur transition-all hover:-translate-y-0.5 hover:border-sand hover:shadow-lg hover:shadow-petal/30"
             >
               <span
                 className={`grid size-10 place-items-center rounded-xl shadow-sm transition-transform group-hover:scale-105 ${tint}`}
@@ -119,10 +119,10 @@ export default async function LandingPage() {
           ))}
         </section>
 
-        <section className="relative mb-16 overflow-hidden rounded-3xl bg-gradient-to-br from-bluebird via-[#3f6de0] to-periwinkle px-6 py-10 text-center text-white sm:px-12">
-          <div className="pointer-events-none absolute -right-16 -top-24 size-72 rounded-full bg-cloud/20 blur-3xl" />
-          <div className="pointer-events-none absolute -bottom-28 -left-10 size-64 rounded-full bg-peach-deep/20 blur-3xl" />
-          <Flame className="mx-auto size-8 text-[#ffd8a8]" />
+        <section className="relative mb-16 overflow-hidden rounded-3xl bg-gradient-to-br from-berry via-[#9c2a63] to-mulberry px-6 py-10 text-center text-white sm:px-12">
+          <div className="pointer-events-none absolute -right-16 -top-24 size-72 rounded-full bg-petal/20 blur-3xl" />
+          <div className="pointer-events-none absolute -bottom-28 -left-10 size-64 rounded-full bg-terracotta/20 blur-3xl" />
+          <Flame className="mx-auto size-8 text-[#ffe1a8]" />
           <h2 className="mt-3 text-balance text-2xl font-semibold tracking-tight">
             The best time to start was the first day of class.
           </h2>
@@ -132,7 +132,7 @@ export default async function LandingPage() {
           </p>
           <Link
             href="/signup"
-            className="mt-6 inline-flex h-10 items-center gap-2 rounded-xl bg-white px-4 text-sm font-medium text-bluebird hover:bg-paper"
+            className="mt-6 inline-flex h-10 items-center gap-2 rounded-xl bg-white px-4 text-sm font-medium text-berry hover:bg-paper"
           >
             Create your account
             <ArrowRight className="size-4" />

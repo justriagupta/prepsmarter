@@ -35,7 +35,7 @@ export default async function FlashcardsPage() {
         </div>
         <Link
           href="/flashcards/generate"
-          className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-lg bg-bluebird px-3.5 text-sm font-medium text-white shadow-sm shadow-bluebird/20 transition-all hover:-translate-y-0.5 hover:bg-bluebird-dark hover:shadow-md hover:shadow-bluebird/20 sm:w-auto"
+          className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-lg bg-berry px-3.5 text-sm font-medium text-white shadow-sm shadow-berry/20 transition-all hover:-translate-y-0.5 hover:bg-berry-dark hover:shadow-md hover:shadow-berry/20 sm:w-auto"
         >
           <Sparkles className="size-4" />
           Generate with AI
@@ -46,7 +46,7 @@ export default async function FlashcardsPage() {
         <div className="min-w-0 lg:col-span-2">
           {deckRows.length === 0 ? (
             <div className="rounded-2xl border border-line bg-white p-10 text-center">
-              <span className="mx-auto grid size-12 place-items-center rounded-2xl bg-bluebird/10 text-bluebird ring-1 ring-bluebird/15">
+              <span className="mx-auto grid size-12 place-items-center rounded-2xl bg-berry/10 text-berry ring-1 ring-berry/15">
                 <Layers className="size-6" />
               </span>
               <p className="mt-3 text-sm font-medium">No decks yet</p>
@@ -57,7 +57,7 @@ export default async function FlashcardsPage() {
               <div className="mt-4 flex justify-center gap-2">
                 <Link
                   href="/flashcards/generate"
-                  className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-bluebird px-3.5 text-sm font-medium text-white shadow-sm shadow-bluebird/20 hover:-translate-y-0.5 hover:bg-bluebird-dark hover:shadow-md"
+                  className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-berry px-3.5 text-sm font-medium text-white shadow-sm shadow-berry/20 hover:-translate-y-0.5 hover:bg-berry-dark hover:shadow-md"
                 >
                   <Sparkles className="size-4" />
                   Generate from notes

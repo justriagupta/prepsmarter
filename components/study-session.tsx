@@ -29,8 +29,8 @@ const RATINGS: {
     key: "hard",
     label: "Hard",
     hint: "2",
-    className: "border-peach-deep/30 bg-peach-soft text-peach-deep hover:bg-peach-tint",
-    countClass: "text-coral",
+    className: "border-terracotta/30 bg-peach-soft text-terracotta hover:bg-peach-tint",
+    countClass: "text-amber",
   },
   {
     key: "good",
@@ -43,8 +43,8 @@ const RATINGS: {
     key: "easy",
     label: "Easy",
     hint: "4",
-    className: "border-bluebird/25 bg-bluebird/10 text-bluebird hover:bg-bluebird/15",
-    countClass: "text-bluebird",
+    className: "border-berry/25 bg-berry/10 text-berry hover:bg-berry/15",
+    countClass: "text-berry",
   },
 ];
 
@@ -224,8 +224,8 @@ export function StudySession({
     return (
       <div className="anim-slide-up mx-auto flex min-h-[calc(100dvh-4rem)] w-full max-w-xl items-center">
         <div className="relative w-full overflow-hidden rounded-3xl border border-stone-200 bg-white p-8 text-center shadow-sm">
-          <div className="pointer-events-none absolute -left-16 -top-20 size-56 rounded-full bg-cloud/40 blur-3xl" />
-          <div className="pointer-events-none absolute -bottom-24 -right-16 size-56 rounded-full bg-peach-deep/10 blur-3xl" />
+          <div className="pointer-events-none absolute -left-16 -top-20 size-56 rounded-full bg-petal/40 blur-3xl" />
+          <div className="pointer-events-none absolute -bottom-24 -right-16 size-56 rounded-full bg-terracotta/10 blur-3xl" />
 
           <div className="relative">
             <p className="text-xs font-medium uppercase tracking-wider text-stone-400">
@@ -236,9 +236,9 @@ export function StudySession({
               <svg viewBox="0 0 120 120" className="size-full -rotate-90">
                 <defs>
                   <linearGradient id="study-ring" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stopColor="#3565ea" />
-                    <stop offset="55%" stopColor="#20aebd" />
-                    <stop offset="100%" stopColor="#5665d8" />
+                    <stop offset="0%" stopColor="#c42058" />
+                    <stop offset="55%" stopColor="#e16a52" />
+                    <stop offset="100%" stopColor="#8f2d52" />
                   </linearGradient>
                 </defs>
                 <circle
@@ -246,7 +246,7 @@ export function StudySession({
                   cy="60"
                   r={radius}
                   fill="none"
-                  stroke="#dde6fa"
+                  stroke="#f0e0dc"
                   strokeWidth="11"
                 />
                 <circle
@@ -326,7 +326,7 @@ export function StudySession({
             </div>
 
             <p className="mt-4 inline-flex items-center gap-1 text-xs text-stone-400">
-              <Flame className="size-3 text-peach-deep" />
+              <Flame className="size-3 text-terracotta" />
               Today&apos;s streak is safe.
             </p>
           </div>
@@ -363,7 +363,7 @@ export function StudySession({
 
       <div className="h-2 overflow-hidden rounded-full bg-stone-200">
         <div
-          className="h-full rounded-full bg-bluebird transition-all duration-500 ease-out"
+          className="h-full rounded-full bg-berry transition-all duration-500 ease-out"
           style={{
             width: `${((index + (flipped ? 0.5 : 0)) / orderedCards.length) * 100}%`,
           }}
@@ -388,9 +388,9 @@ export function StudySession({
         >
           <div
             aria-hidden="true"
-            className="col-start-1 row-start-1 flex min-h-72 flex-col items-center justify-center rounded-2xl border border-line bg-white px-6 py-10 text-center shadow-sm transition-colors [backface-visibility:hidden] group-hover:border-bluebird/30 group-hover:shadow-lg group-hover:shadow-cloud/40"
+            className="col-start-1 row-start-1 flex min-h-72 flex-col items-center justify-center rounded-2xl border border-line bg-white px-6 py-10 text-center shadow-sm transition-colors [backface-visibility:hidden] group-hover:border-berry/30 group-hover:shadow-lg group-hover:shadow-petal/40"
           >
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-bluebird">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-berry">
               Question
             </span>
             <span className="mt-3 whitespace-pre-wrap text-lg font-medium leading-relaxed">
@@ -444,7 +444,7 @@ export function StudySession({
       </div>
 
       <p className="mt-3 flex items-center justify-center gap-1 text-xs text-stone-400">
-        <Flame className="size-3 text-peach-deep" />
+        <Flame className="size-3 text-terracotta" />
         Rating a card keeps your streak alive, even for one card.
       </p>
       </div>

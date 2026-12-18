@@ -1,6 +1,6 @@
 const variants = {
   primary:
-    "bg-bluebird text-white hover:bg-bluebird-dark shadow-sm shadow-bluebird/25",
+    "bg-berry text-white hover:bg-berry-dark shadow-sm shadow-berry/25",
   secondary: "bg-white text-stone-700 border border-stone-300 hover:bg-stone-50 hover:border-stone-400",
   ghost: "text-stone-500 hover:bg-stone-100 hover:text-stone-700",
   dark: "bg-gradient-to-r from-stone-900 to-stone-800 text-white hover:from-stone-800 hover:to-stone-700",

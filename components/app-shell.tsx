@@ -19,33 +19,33 @@ const NAV = [
     href: "/dashboard",
     label: "Dashboard",
     icon: LayoutDashboard,
-    iconClass: "text-bluebird",
-    active: "bg-bluebird/10 text-bluebird",
-    activeText: "text-bluebird",
+    iconClass: "text-berry",
+    active: "bg-berry/10 text-berry",
+    activeText: "text-berry",
   },
   {
     href: "/assignments",
     label: "Assignments",
     icon: ListChecks,
-    iconClass: "text-peach-deep",
-    active: "bg-peach-deep/10 text-peach-deep",
-    activeText: "text-peach-deep",
+    iconClass: "text-terracotta",
+    active: "bg-terracotta/10 text-terracotta",
+    activeText: "text-terracotta",
   },
   {
     href: "/courses",
     label: "Courses",
     icon: GraduationCap,
-    iconClass: "text-periwinkle",
-    active: "bg-cloud/40 text-navy",
-    activeText: "text-periwinkle",
+    iconClass: "text-mulberry",
+    active: "bg-petal/40 text-cocoa",
+    activeText: "text-mulberry",
   },
   {
     href: "/flashcards",
     label: "Flashcards",
     icon: Layers,
-    iconClass: "text-coral",
-    active: "bg-coral/10 text-coral",
-    activeText: "text-coral",
+    iconClass: "text-amber",
+    active: "bg-amber/10 text-amber",
+    activeText: "text-amber",
   },
   {
     href: "/settings",
@@ -80,9 +80,9 @@ export function AppShell({
     tier.key === "wildfire"
       ? "fill-danger/30 text-danger"
       : tier.key === "blaze"
-        ? "fill-peach-deep/30 text-coral"
+        ? "fill-terracotta/30 text-amber"
         : tier.key === "ember"
-          ? "text-peach-deep"
+          ? "text-terracotta"
           : "text-stone-400";
 
   async function signOut() {
@@ -96,7 +96,7 @@ export function AppShell({
       {!immersive && (
         <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-stone-200/80 bg-white/80 backdrop-blur-xl lg:flex">
         <div className="flex h-16 items-center gap-2 px-6">
-          <span className="grid size-8 place-items-center rounded-xl bg-gradient-to-br from-bluebird to-periwinkle text-white shadow-lg shadow-bluebird/20">
+          <span className="grid size-8 place-items-center rounded-xl bg-gradient-to-br from-berry to-mulberry text-white shadow-lg shadow-berry/20">
             <Flame className="size-4.5" />
           </span>
           <span className="text-base font-semibold tracking-tight">PrepSmarter</span>
@@ -121,14 +121,14 @@ export function AppShell({
         </nav>
 
         <div className="mt-6 px-3">
-          <div className="rounded-xl border border-peach-deep/30 bg-gradient-to-br from-peach-soft to-white px-3 py-2.5">
-            <div className="flex items-center gap-1.5 text-xs font-semibold text-coral">
+          <div className="rounded-xl border border-terracotta/30 bg-gradient-to-br from-peach-soft to-white px-3 py-2.5">
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-amber">
               <Flame className={`size-3.5 ${flameTone}`} />
               {streak.current === 0
                 ? "No streak yet"
                 : `${streak.current} day${streak.current === 1 ? "" : "s"} strong`}
             </div>
-            <p className="mt-0.5 text-xs text-peach-deep">
+            <p className="mt-0.5 text-xs text-terracotta">
               {streak.studiedToday
                 ? "Studied today ✓"
                 : streak.current === 0
@@ -139,7 +139,7 @@ export function AppShell({
         </div>
 
         <div className="mt-auto flex items-center gap-3 border-t border-stone-200 p-4">
-          <span className="grid size-9 shrink-0 place-items-center rounded-full bg-gradient-to-br from-bluebird to-periwinkle text-sm font-semibold text-white shadow-sm">
+          <span className="grid size-9 shrink-0 place-items-center rounded-full bg-gradient-to-br from-berry to-mulberry text-sm font-semibold text-white shadow-sm">
             {initial}
           </span>
           <div className="min-w-0 flex-1">
@@ -161,13 +161,13 @@ export function AppShell({
       {!immersive && (
         <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-stone-200/80 bg-white/85 px-4 backdrop-blur-xl lg:hidden">
         <div className="flex items-center gap-2">
-          <span className="grid size-7 place-items-center rounded-lg bg-gradient-to-br from-bluebird to-periwinkle text-white shadow-sm shadow-bluebird/20">
+          <span className="grid size-7 place-items-center rounded-lg bg-gradient-to-br from-berry to-mulberry text-white shadow-sm shadow-berry/20">
             <Flame className="size-4" />
           </span>
           <span className="text-sm font-semibold tracking-tight">PrepSmarter</span>
         </div>
         <div className="flex items-center gap-1">
-          <span className="inline-flex items-center gap-1 rounded-full border border-peach-deep/30 bg-gradient-to-r from-peach-soft to-white px-2.5 py-1 text-xs font-semibold text-coral">
+          <span className="inline-flex items-center gap-1 rounded-full border border-terracotta/30 bg-gradient-to-r from-peach-soft to-white px-2.5 py-1 text-xs font-semibold text-amber">
             <Flame className={`size-3.5 ${flameTone}`} />
             {streak.current}
           </span>

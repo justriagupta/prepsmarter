@@ -40,14 +40,14 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
   return (
     <div className="flex min-h-dvh flex-col items-center justify-center px-4 py-10">
       <Link href="/" className="mb-8 flex items-center gap-2">
-        <span className="grid size-9 place-items-center rounded-xl bg-gradient-to-br from-bluebird to-periwinkle text-white shadow-lg shadow-bluebird/20">
+        <span className="grid size-9 place-items-center rounded-xl bg-gradient-to-br from-berry to-mulberry text-white shadow-lg shadow-berry/20">
           <Flame className="size-5" />
         </span>
         <span className="text-lg font-semibold tracking-tight">PrepSmarter</span>
       </Link>
 
-      <div className="w-full max-w-sm rounded-2xl border border-line bg-white/90 p-6 shadow-xl shadow-navy/5 backdrop-blur">
-        <h1 className="bg-gradient-to-r from-bluebird to-periwinkle bg-clip-text text-xl font-semibold tracking-tight text-transparent">
+      <div className="w-full max-w-sm rounded-2xl border border-line bg-white/90 p-6 shadow-xl shadow-cocoa/5 backdrop-blur">
+        <h1 className="bg-gradient-to-r from-berry to-mulberry bg-clip-text text-xl font-semibold tracking-tight text-transparent">
           {isSignup ? "Start your streak" : "Welcome back"}
         </h1>
         <p className="mt-1 text-sm text-stone-500">
@@ -65,7 +65,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
                 required
                 autoComplete="name"
                 placeholder="Alex Rivera"
-                className="h-10 w-full min-w-0 rounded-lg border border-stone-300 bg-white px-3 text-sm font-normal outline-none placeholder:text-stone-400 focus:border-bluebird focus:ring-2 focus:ring-bluebird/15"
+                className="h-10 w-full min-w-0 rounded-lg border border-stone-300 bg-white px-3 text-sm font-normal outline-none placeholder:text-stone-400 focus:border-berry focus:ring-2 focus:ring-berry/15"
               />
             </label>
           )}
@@ -78,7 +78,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
               required
               autoComplete="email"
               placeholder="you@school.edu"
-              className="h-10 w-full min-w-0 rounded-lg border border-stone-300 bg-white px-3 text-sm font-normal outline-none placeholder:text-stone-400 focus:border-bluebird focus:ring-2 focus:ring-bluebird/15"
+              className="h-10 w-full min-w-0 rounded-lg border border-stone-300 bg-white px-3 text-sm font-normal outline-none placeholder:text-stone-400 focus:border-berry focus:ring-2 focus:ring-berry/15"
             />
           </label>
 
@@ -91,7 +91,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
               minLength={8}
               autoComplete={isSignup ? "new-password" : "current-password"}
               placeholder={isSignup ? "At least 8 characters" : "Your password"}
-              className="h-10 w-full min-w-0 rounded-lg border border-stone-300 bg-white px-3 text-sm font-normal outline-none placeholder:text-stone-400 focus:border-bluebird focus:ring-2 focus:ring-bluebird/15"
+              className="h-10 w-full min-w-0 rounded-lg border border-stone-300 bg-white px-3 text-sm font-normal outline-none placeholder:text-stone-400 focus:border-berry focus:ring-2 focus:ring-berry/15"
             />
           </label>
 
@@ -108,14 +108,14 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
           {isSignup ? (
             <>
               Already have an account?{" "}
-              <Link href="/login" className="font-medium text-bluebird hover:text-bluebird-dark">
+              <Link href="/login" className="font-medium text-berry hover:text-berry-dark">
                 Sign in
               </Link>
             </>
           ) : (
             <>
               New here?{" "}
-              <Link href="/signup" className="font-medium text-bluebird hover:text-bluebird-dark">
+              <Link href="/signup" className="font-medium text-berry hover:text-berry-dark">
                 Create an account
               </Link>
             </>

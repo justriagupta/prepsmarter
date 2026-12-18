@@ -13,7 +13,7 @@ export function CourseForm() {
         required
         maxLength={80}
         placeholder="Course name, e.g. Organic Chemistry"
-        className="h-9 w-full min-w-0 rounded-lg border border-stone-300 bg-white px-3 text-sm outline-none placeholder:text-stone-400 focus:border-bluebird focus:ring-2 focus:ring-bluebird/15"
+        className="h-9 w-full min-w-0 rounded-lg border border-stone-300 bg-white px-3 text-sm outline-none placeholder:text-stone-400 focus:border-berry focus:ring-2 focus:ring-berry/15"
       />
 
       <fieldset>

@@ -15,7 +15,7 @@ export function CardForm({ deckId }: { deckId: string }) {
           maxLength={500}
           rows={2}
           placeholder="Front — question or term"
-          className="w-full resize-none rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm outline-none placeholder:text-stone-400 focus:border-bluebird focus:ring-2 focus:ring-bluebird/15"
+          className="w-full resize-none rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm outline-none placeholder:text-stone-400 focus:border-berry focus:ring-2 focus:ring-berry/15"
         />
         <textarea
           name="back"
@@ -23,7 +23,7 @@ export function CardForm({ deckId }: { deckId: string }) {
           maxLength={1000}
           rows={2}
           placeholder="Back — answer or definition"
-          className="w-full resize-none rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm outline-none placeholder:text-stone-400 focus:border-bluebird focus:ring-2 focus:ring-bluebird/15"
+          className="w-full resize-none rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm outline-none placeholder:text-stone-400 focus:border-berry focus:ring-2 focus:ring-berry/15"
         />
       </div>
       <div className="flex justify-end">

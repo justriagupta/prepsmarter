@@ -40,7 +40,7 @@ export function SoundToggle() {
         <div>
           <h2 className="flex items-center gap-2 text-sm font-semibold">
             {enabled ? (
-              <Volume2 className="size-4 text-bluebird" />
+              <Volume2 className="size-4 text-berry" />
             ) : (
               <VolumeX className="size-4 text-stone-400" />
             )}
@@ -59,7 +59,7 @@ export function SoundToggle() {
           aria-label="Sound effects"
           onClick={() => setSoundEnabled(!enabled)}
           className={`mt-0.5 inline-flex h-6 w-11 shrink-0 items-center rounded-full p-0.5 transition-colors ${
-            enabled ? "bg-bluebird" : "bg-stone-300"
+            enabled ? "bg-berry" : "bg-stone-300"
           }`}
         >
           <span

@@ -30,15 +30,15 @@ export function DailyChallengeCard({ overview }: { overview: DailyChallengeOverv
   return (
     <section
       aria-labelledby="daily-challenge-title"
-      className="relative overflow-hidden rounded-2xl border border-line bg-gradient-to-br from-white via-white to-cloud/25 p-5 text-stone-900 shadow-sm sm:p-6"
+      className="relative overflow-hidden rounded-2xl border border-line bg-gradient-to-br from-white via-white to-petal/25 p-5 text-stone-900 shadow-sm sm:p-6"
     >
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-bluebird via-sky to-peach-deep" />
-      <div className="pointer-events-none absolute -right-12 -top-16 size-48 rounded-full bg-cloud/35 blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-24 left-16 size-52 rounded-full bg-peach-deep/10 blur-3xl" />
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-berry via-rosewater to-terracotta" />
+      <div className="pointer-events-none absolute -right-12 -top-16 size-48 rounded-full bg-petal/35 blur-3xl" />
+      <div className="pointer-events-none absolute -bottom-24 left-16 size-52 rounded-full bg-terracotta/10 blur-3xl" />
 
       <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
-          <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-bluebird">
+          <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-berry">
             <Sparkles className="size-3.5" />
             Daily Challenge
           </p>
@@ -49,7 +49,7 @@ export function DailyChallengeCard({ overview }: { overview: DailyChallengeOverv
             {completed ? "Today's challenge is complete" : "Today's mixed review"}
             {completed && (
               <span className="inline-flex items-center gap-1 rounded-full border border-success/20 bg-success-soft px-2.5 py-0.5 text-xs font-semibold text-success">
-                <Trophy className="size-3.5 text-coral" />
+                <Trophy className="size-3.5 text-amber" />
                 {correct}/{total}
               </span>
             )}
@@ -62,7 +62,7 @@ export function DailyChallengeCard({ overview }: { overview: DailyChallengeOverv
                 key={label}
                 className="inline-flex items-center gap-1 rounded-full border border-line bg-stone-50 px-2.5 py-1 text-stone-600"
               >
-                <Icon className="size-3 text-bluebird" />
+                <Icon className="size-3 text-berry" />
                 {label}
               </span>
             ))}
@@ -78,7 +78,7 @@ export function DailyChallengeCard({ overview }: { overview: DailyChallengeOverv
 
         <Link
           href={available ? "/challenge" : "/flashcards"}
-          className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-bluebird px-4 text-sm font-semibold text-white shadow-sm shadow-bluebird/20 transition-all hover:-translate-y-0.5 hover:bg-bluebird-dark hover:shadow-md active:translate-y-0"
+          className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-berry px-4 text-sm font-semibold text-white shadow-sm shadow-berry/20 transition-all hover:-translate-y-0.5 hover:bg-berry-dark hover:shadow-md active:translate-y-0"
         >
           {completed ? (
             <>

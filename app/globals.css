@@ -6,61 +6,61 @@
 }
 
 @theme {
-  /* Bluebird & Peach palette — bright, airy, and easy on the eyes. */
-  --color-paper: #f4f8ff;
+  /* Berry & Cream palette — warm, bright, and cozy. */
+  --color-paper: #fbf6f3;
   --color-surface: #ffffff;
-  --color-ink: #253252;
+  --color-ink: #33242b;
 
-  /* Primary blues */
-  --color-bluebird: #3262e8;
-  --color-bluebird-dark: #2a52c9;
-  --color-bluebird-soft: #e9f1ff;
-  --color-periwinkle: #4d5cd2;
-  --color-navy: #27345c;
-  --color-cloud: #dbe8ff;
-  --color-sky: #a9c9ff;
-  --color-sky-blue: #2e9eef;
+  /* Primary berry tones */
+  --color-berry: #c42058;
+  --color-berry-dark: #a01a47;
+  --color-berry-soft: #ffe5ec;
+  --color-mulberry: #8f2d52;
 
-  /* Warm accents */
-  --color-sand: #e8c4a2;
-  --color-peach: #ff9a6b;
-  --color-peach-soft: #fff0e6;
-  --color-peach-tint: #ffe3d1;
-  --color-peach-deep: #a8512a;
-  --color-apricot: #f0a03a;
-  --color-butter: #e7b93b;
-  --color-coral: #c03f59;
-  --color-coral-dark: #a8324b;
-  --color-coral-soft: #ffe9ee;
+  /* Warm neutrals and supporting tones */
+  --color-cocoa: #33242b;
+  --color-petal: #ffe4ea;
+  --color-rosewater: #f7b8c8;
+  --color-sand: #e8ccb0;
+  --color-peach: #ff9f7c;
+  --color-peach-soft: #fff0e8;
+  --color-peach-tint: #ffe0d0;
+  --color-terracotta: #a84e2c;
+  --color-apricot: #f2a13a;
+  --color-butter: #f4c64f;
+  --color-butter-soft: #fff4d6;
+  --color-amber: #8a5e12;
+  --color-amber-dark: #6f4a0b;
 
-  /* Supporting accents for course labels and highlights */
-  --color-aqua: #20aebd;
-  --color-lilac: #8f7ff0;
-  --color-orchid: #bd6fe5;
-  --color-blush: #ee7fa6;
-  --color-rose: #e04d70;
-  --color-slate: #5c6e91;
+  /* Course label tones, kept bright and varied within the same family. */
+  --color-rose: #d94a6a;
+  --color-blush: #ef8fa8;
+  --color-coral: #e16a52;
+  --color-orchid: #b968c7;
+  --color-lilac: #9a7ad6;
+  --color-ocean: #2f8fcf;
+  --color-slate: #5f6f8c;
 
-  --color-line: #dfe7fb;
-  --color-success: #0a7682;
-  --color-success-soft: #e2f7f9;
-  --color-success-tint: #c9eef2;
-  --color-danger: #c23350;
-  --color-danger-soft: #ffe8ed;
-  --color-danger-tint: #ffd6de;
+  --color-line: #f0dfdc;
+  --color-success: #1c6bb8;
+  --color-success-soft: #e8f1ff;
+  --color-success-tint: #d2e5ff;
+  --color-danger: #b3372d;
+  --color-danger-soft: #fde9e7;
+  --color-danger-tint: #f8d5d2;
 
-  /* Cool neutral ramp so stone utilities match the bright blue-white paper. */
-  --color-stone-50: #f7faff;
-  --color-stone-100: #eef4ff;
-  --color-stone-200: #dde6fa;
-  --color-stone-300: #c5d2ee;
-  --color-stone-400: #8a98b8;
-  --color-stone-500: #5f6e92;
-  --color-stone-600: #4c5b80;
-  --color-stone-700: #3b496c;
-  --color-stone-800: #2f3c5c;
-  --color-stone-900: #253252;
-  --color-stone-950: #1b2640;
+  /* Warm rosy neutral ramp so stone utilities match the cream paper. */
+  --color-stone-50: #fdf9f7;
+  --color-stone-100: #f9f0ed;
+  --color-stone-200: #f0e0dc;
+  --color-stone-300: #e0cac5;
+  --color-stone-400: #b49a96;
+  --color-stone-500: #7e686a;
+  --color-stone-600: #685458;
+  --color-stone-700: #533f44;
+  --color-stone-800: #3f2e35;
+  --color-stone-900: #33242b;
+  --color-stone-950: #241920;
 
   --color-white: #ffffff;
 }
@@ -72,9 +72,9 @@
 body {
   background-color: var(--color-paper);
   background-image:
-    radial-gradient(55rem 32rem at 105% -8%, color-mix(in srgb, var(--color-sky) 62%, transparent), transparent 64%),
-    radial-gradient(42rem 28rem at -12% 4%, color-mix(in srgb, var(--color-peach) 22%, transparent), transparent 60%),
-    radial-gradient(46rem 30rem at 45% 112%, color-mix(in srgb, var(--color-cloud) 78%, transparent), transparent 62%);
+    radial-gradient(55rem 32rem at 105% -8%, color-mix(in srgb, var(--color-rosewater) 45%, transparent), transparent 64%),
+    radial-gradient(42rem 28rem at -12% 4%, color-mix(in srgb, var(--color-butter) 18%, transparent), transparent 60%),
+    radial-gradient(46rem 30rem at 45% 112%, color-mix(in srgb, var(--color-petal) 80%, transparent), transparent 62%);
   background-attachment: fixed;
   color: var(--color-ink);
   font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
@@ -82,8 +82,8 @@ body {
 }
 
 ::selection {
-  background-color: var(--color-sky);
-  color: var(--color-navy);
+  background-color: var(--color-rosewater);
+  color: var(--color-cocoa);
 }
 
 input[type="datetime-local"]::-webkit-calendar-picker-indicator {

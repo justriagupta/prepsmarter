@@ -15,10 +15,10 @@ export default async function ChallengePage() {
     return (
       <div className="mx-auto flex min-h-[calc(100dvh-4rem)] w-full max-w-xl items-center">
         <div className="w-full rounded-3xl border border-stone-200 bg-white p-8 text-center shadow-sm">
-          <span className="mx-auto grid size-14 place-items-center rounded-2xl bg-bluebird/10 text-bluebird ring-1 ring-bluebird/15">
+          <span className="mx-auto grid size-14 place-items-center rounded-2xl bg-berry/10 text-berry ring-1 ring-berry/15">
             <Brain className="size-7" />
           </span>
-          <p className="mt-4 text-xs font-medium uppercase tracking-wider text-bluebird">
+          <p className="mt-4 text-xs font-medium uppercase tracking-wider text-berry">
             Daily Challenge
           </p>
           <h1 className="mt-1 text-xl font-semibold tracking-tight">

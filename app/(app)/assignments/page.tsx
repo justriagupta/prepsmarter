@@ -8,9 +8,9 @@ import { requireUser } from "@/lib/session";
 
 const SECTIONS = [
   { key: "overdue", title: "Overdue", accent: "bg-danger" },
-  { key: "today", title: "Due today", accent: "bg-peach-deep" },
-  { key: "soon", title: "Next few days", accent: "bg-bluebird" },
-  { key: "later", title: "Later", accent: "bg-periwinkle" },
+  { key: "today", title: "Due today", accent: "bg-terracotta" },
+  { key: "soon", title: "Next few days", accent: "bg-berry" },
+  { key: "later", title: "Later", accent: "bg-mulberry" },
   { key: "none", title: "No due date", accent: "bg-stone-400" },
 ] as const;
 

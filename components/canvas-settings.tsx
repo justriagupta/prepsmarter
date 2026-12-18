@@ -107,7 +107,7 @@ export function CanvasSettings({
                 href={baseUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="mt-3 flex items-center gap-1.5 text-sm font-medium text-stone-800 hover:text-bluebird"
+                className="mt-3 flex items-center gap-1.5 text-sm font-medium text-stone-800 hover:text-berry"
               >
                 {baseUrl.replace(/^https?:\/\//, "")}
                 <ExternalLink className="size-3.5 text-stone-400" />
@@ -139,7 +139,7 @@ export function CanvasSettings({
                     autoComplete="off"
                     spellCheck={false}
                     disabled={busy !== null}
-                    className="h-9 flex-1 rounded-lg border border-stone-300 bg-white px-3 text-sm font-normal text-stone-800 outline-none placeholder:text-stone-400 focus:border-bluebird focus:ring-2 focus:ring-bluebird/15 disabled:bg-stone-50"
+                    className="h-9 flex-1 rounded-lg border border-stone-300 bg-white px-3 text-sm font-normal text-stone-800 outline-none placeholder:text-stone-400 focus:border-berry focus:ring-2 focus:ring-berry/15 disabled:bg-stone-50"
                   />
                   <button
                     type="submit"
@@ -220,7 +220,7 @@ export function CanvasSettings({
                   value={upcomingDays}
                   onChange={(event) => setUpcomingDays(Number(event.target.value))}
                   disabled={busy !== null}
-                  className="h-9 rounded-lg border border-stone-300 bg-white px-2.5 text-sm font-normal text-stone-700 outline-none focus:border-bluebird focus:ring-2 focus:ring-bluebird/15 disabled:bg-stone-50"
+                  className="h-9 rounded-lg border border-stone-300 bg-white px-2.5 text-sm font-normal text-stone-700 outline-none focus:border-berry focus:ring-2 focus:ring-berry/15 disabled:bg-stone-50"
                 >
                   {UPCOMING_DAY_OPTIONS.map((days) => (
                     <option key={days} value={days}>
@@ -237,7 +237,7 @@ export function CanvasSettings({
                     checked={includeCompleted}
                     onChange={(event) => setIncludeCompleted(event.target.checked)}
                     disabled={busy !== null}
-                    className="size-3.5 accent-bluebird"
+                    className="size-3.5 accent-berry"
                   />
                   Include completed assignments
                 </label>
@@ -247,7 +247,7 @@ export function CanvasSettings({
                     checked={includeNoDueDate}
                     onChange={(event) => setIncludeNoDueDate(event.target.checked)}
                     disabled={busy !== null}
-                    className="size-3.5 accent-bluebird"
+                    className="size-3.5 accent-berry"
                   />
                   Assignments with no due date
                 </label>
@@ -288,7 +288,7 @@ export function CanvasSettings({
       ) : (
         <section className="rounded-2xl border border-stone-200 bg-white p-5">
           <div className="flex items-center gap-2">
-            <span className="grid size-9 place-items-center rounded-xl bg-bluebird/10 text-bluebird ring-1 ring-bluebird/15">
+            <span className="grid size-9 place-items-center rounded-xl bg-berry/10 text-berry ring-1 ring-berry/15">
               <Link2 className="size-4.5" />
             </span>
             <div>
@@ -317,7 +317,7 @@ export function CanvasSettings({
                 autoComplete="url"
                 spellCheck={false}
                 disabled={busy !== null}
-                className="h-10 rounded-lg border border-stone-300 bg-white px-3 text-sm font-normal text-stone-800 outline-none placeholder:text-stone-400 focus:border-bluebird focus:ring-2 focus:ring-bluebird/15 disabled:bg-stone-50"
+                className="h-10 rounded-lg border border-stone-300 bg-white px-3 text-sm font-normal text-stone-800 outline-none placeholder:text-stone-400 focus:border-berry focus:ring-2 focus:ring-berry/15 disabled:bg-stone-50"
               />
             </label>
 
@@ -332,13 +332,13 @@ export function CanvasSettings({
                 autoComplete="off"
                 spellCheck={false}
                 disabled={busy !== null}
-                className="h-10 rounded-lg border border-stone-300 bg-white px-3 text-sm font-normal text-stone-800 outline-none placeholder:text-stone-400 focus:border-bluebird focus:ring-2 focus:ring-bluebird/15 disabled:bg-stone-50"
+                className="h-10 rounded-lg border border-stone-300 bg-white px-3 text-sm font-normal text-stone-800 outline-none placeholder:text-stone-400 focus:border-berry focus:ring-2 focus:ring-berry/15 disabled:bg-stone-50"
               />
             </label>
 
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="flex items-center gap-1.5 text-xs text-stone-500">
-                <ShieldCheck className="size-3.5 text-bluebird" />
+                <ShieldCheck className="size-3.5 text-berry" />
                 Encrypted before it is saved.
               </p>
               <button
